@@ -17,9 +17,9 @@ export default function ThreeDotMenu({
           onClick={onEdit}
           aria-label="Bearbeiten"
           title="Bearbeiten"
-          className="flex min-h-44 min-w-44 items-center justify-center border-0 bg-transparent px-0 text-text-subtle hover:bg-transparent hover:text-text"
+          className="flex min-h-34 min-w-34 items-center justify-center border-0 bg-transparent px-0 text-text-subtle hover:bg-transparent hover:text-text"
         >
-          <LuPencil aria-hidden="true" size={20} />
+          <LuPencil aria-hidden="true" size={16} />
         </button>
         <DeleteButton onDelete={onDelete} />
       </FadeSlide>

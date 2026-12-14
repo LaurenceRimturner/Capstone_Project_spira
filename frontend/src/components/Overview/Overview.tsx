@@ -113,6 +113,7 @@ export default function Overview() {
     <>
       <h2>Zeitstrahl</h2>
       {notification}
+      <AddEntryButton onSaved={handleAdded} />
       <FadeIn
         selector="li"
         className="relative flex flex-col gap-21 before:absolute before:top-0 before:bottom-0 before:left-13 before:w-px before:bg-border"

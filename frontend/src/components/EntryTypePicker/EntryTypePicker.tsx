@@ -1,5 +1,5 @@
 import { LuFileText, LuCalendarClock, LuX } from "react-icons/lu";
-import FadeIn from "../FadeIn/FadeIn";
+import FadeIn from "../../animations/FadeIn";
 import type { EntryTypePickerProps } from "../../types";
 
 export default function EntryTypePicker({

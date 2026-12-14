@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
-import type { FadeInProps } from "../../types";
+import type { FadeInProps } from "./types";
 
 export default function FadeIn({ selector, className, children }: FadeInProps) {
   const ref = useRef<HTMLDivElement>(null);

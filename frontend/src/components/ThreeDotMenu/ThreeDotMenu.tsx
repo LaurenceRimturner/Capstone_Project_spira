@@ -1,6 +1,6 @@
 import { LuPencil } from "react-icons/lu";
 import DeleteButton from "../DeleteButton/DeleteButton";
-import FadeSlide from "../FadeSlide/FadeSlide";
+import FadeSlide from "../../animations/FadeSlide";
 import type { ThreeDotMenuProps } from "../../types";
 
 export default function ThreeDotMenu({

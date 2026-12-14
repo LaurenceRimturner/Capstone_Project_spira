@@ -171,7 +171,26 @@
 
 @layer base {
   #notifications {
-    min-height: calc(var(--spacing-34) + var(--spacing-5));
+    position: fixed;
+    right: var(--spacing-13);
+    bottom: var(--spacing-13);
+    left: var(--spacing-13);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  @media (min-width: 768px) {
+    #notifications {
+      right: auto;
+      bottom: var(--spacing-21);
+      left: var(--spacing-21);
+      max-width: 377px;
+      text-align: left;
+    }
   }
 }
 

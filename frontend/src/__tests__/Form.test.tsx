@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Form from "../components/Form/Form";
 import { createEntry } from "../api";
@@ -210,4 +210,115 @@ test("the alert disappears after a while", async () => {
 
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   vi.useRealTimers();
+});
+
+describe("appointment", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date(2026, 0, 15, 14, 30));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test("shows a time field with the current time and a location field", () => {
+    render(<Form type="appointment" />);
+
+    expect(screen.getByLabelText("Zeit")).toHaveValue("14:30");
+    expect(screen.getByLabelText("Ort")).toHaveValue("");
+  });
+
+  test("an entry shows neither time nor location", () => {
+    render(<Form type="entry" />);
+
+    expect(screen.queryByLabelText("Zeit")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Ort")).not.toBeInTheDocument();
+  });
+
+  test("saving stores the type, time and location", async () => {
+    vi.mocked(createEntry).mockResolvedValue({
+      id: "1",
+      title: "Invented title",
+      text: "Invented text",
+      date: "2026-01-15",
+    });
+    render(<Form type="appointment" defaultDate="2026-01-15" />);
+
+    await fillIn("Invented title", "Invented text");
+    fireEvent.change(screen.getByLabelText("Zeit"), { target: { value: "09:15" } });
+    await userEvent.type(screen.getByLabelText("Ort"), "Invented place");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(createEntry).toHaveBeenCalledWith({
+      type: "appointment",
+      date: "2026-01-15",
+      title: "Invented title",
+      text: "Invented text",
+      time: "09:15",
+      location: "Invented place",
+    });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag gespeichert.");
+  });
+
+  test("saving without a location works", async () => {
+    vi.mocked(createEntry).mockResolvedValue({
+      id: "1",
+      title: "Invented title",
+      text: "Invented text",
+      date: "2026-01-15",
+    });
+    render(<Form type="appointment" />);
+
+    await fillIn("Invented title", "Invented text");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(createEntry).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "appointment", time: "14:30" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveAttribute("data-type", "success");
+  });
+
+  test("an empty time stores nothing and shows a message", async () => {
+    render(<Form type="appointment" />);
+
+    await fillIn("Invented title", "Invented text");
+    fireEvent.change(screen.getByLabelText("Zeit"), { target: { value: "" } });
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(createEntry).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Zeit eintragen.");
+  });
+
+  test("an empty title still shows the message for title and text", async () => {
+    render(<Form type="appointment" />);
+
+    await fillIn("", "Invented text");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(createEntry).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Titel und Text eintragen.");
+  });
+
+  test("the location stops at 100 characters", async () => {
+    render(<Form type="appointment" />);
+
+    await userEvent.type(screen.getByLabelText("Ort"), "a".repeat(101));
+
+    expect(screen.getByLabelText("Ort")).toHaveValue("a".repeat(100));
+  });
+
+  test("when the server is unreachable time and location are kept", async () => {
+    vi.mocked(createEntry).mockRejectedValue(new Error("network"));
+    render(<Form type="appointment" />);
+
+    await fillIn("Invented title", "Invented text");
+    fireEvent.change(screen.getByLabelText("Zeit"), { target: { value: "09:15" } });
+    await userEvent.type(screen.getByLabelText("Ort"), "Invented place");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(await screen.findByRole("alert")).toHaveAttribute("data-type", "error");
+    expect(screen.getByLabelText("Zeit")).toHaveValue("09:15");
+    expect(screen.getByLabelText("Ort")).toHaveValue("Invented place");
+  });
 });

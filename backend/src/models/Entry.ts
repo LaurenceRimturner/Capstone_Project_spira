@@ -8,6 +8,9 @@ export const entrySchema = new Schema<EntryDoc>(
     title: { type: String, required: true, trim: true, maxlength: 100 },
     text: { type: String, required: true, maxlength: 5000, trim: true },
     date: { type: Date, default: Date.now },
+    type: { type: String, enum: ["entry", "appointment"], default: "entry" },
+    time: { type: String },
+    location: { type: String, trim: true, maxlength: 100 },
   },
   { timestamps: true },
 );
@@ -20,5 +23,8 @@ export const toEntry = (entry: HydratedDocument<EntryDoc>): Entry => {
     title: entry.title,
     text: entry.text,
     date: entry.date.toISOString(),
+    type: entry.type ?? "entry",
+    time: entry.time,
+    location: entry.location,
   };
 };

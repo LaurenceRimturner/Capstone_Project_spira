@@ -421,3 +421,239 @@ test("DELETE returns 401 when nobody is signed in", async () => {
   expect(response.status).toBe(401);
   expect(await entryModel.countDocuments()).toBe(1);
 });
+
+test("POST stores an appointment with time and location", async () => {
+  signInAs("user-a");
+
+  const response = await request(app).post("/api/entries").send({
+    type: "appointment",
+    title: "Invented appointment",
+    text: "Invented text",
+    time: "14:30",
+    location: "Invented place",
+    date: "2026-01-15",
+  });
+
+  expect(response.status).toBe(201);
+  expect(response.body.type).toBe("appointment");
+  expect(response.body.time).toBe("14:30");
+  expect(response.body.location).toBe("Invented place");
+  const stored = await entryModel.find({ owner: "user-a" });
+  expect(stored).toHaveLength(1);
+});
+
+test("POST stores an appointment without a location", async () => {
+  signInAs("user-a");
+
+  const response = await request(app).post("/api/entries").send({
+    type: "appointment",
+    title: "Invented appointment",
+    text: "Invented text",
+    time: "09:00",
+  });
+
+  expect(response.status).toBe(201);
+  expect(response.body.type).toBe("appointment");
+  expect(response.body.time).toBe("09:00");
+});
+
+test.each([
+  ["missing time", { title: "T", text: "X" }],
+  ["empty time", { title: "T", text: "X", time: "" }],
+  ["invalid time", { title: "T", text: "X", time: "25:99" }],
+  ["missing text", { title: "T", time: "14:30" }],
+  ["missing title", { text: "X", time: "14:30" }],
+])("POST returns 400 and stores nothing for an appointment with %s", async (_name, body) => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ type: "appointment", ...body });
+
+  expect(response.status).toBe(400);
+  expect(await entryModel.countDocuments()).toBe(0);
+});
+
+test("POST stores an entry without a type as type entry", async () => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ title: "Invented title", text: "Invented text" });
+
+  expect(response.status).toBe(201);
+  expect(response.body.type).toBe("entry");
+});
+
+test("POST returns 400 and stores nothing for an unknown type", async () => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ type: "unknown", title: "T", text: "X" });
+
+  expect(response.status).toBe(400);
+  expect(await entryModel.countDocuments()).toBe(0);
+});
+
+test("an existing entry without a type is returned as type entry", async () => {
+  await entryModel.collection.insertOne({
+    owner: "user-a",
+    title: "Invented old entry",
+    text: "Invented text",
+    date: new Date("2026-01-01"),
+  });
+  signInAs("user-a");
+
+  const response = await request(app).get("/api/entries");
+
+  expect(response.status).toBe(200);
+  expect(response.body[0].type).toBe("entry");
+});
+
+test("PUT updates time and location of an appointment", async () => {
+  const appointment = await entryModel.create({
+    owner: "user-a",
+    type: "appointment",
+    title: "Invented appointment",
+    text: "Invented text",
+    time: "09:00",
+    location: "Invented old place",
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${appointment.id}`)
+    .send({
+      title: "Invented appointment",
+      text: "Invented text",
+      time: "15:45",
+      location: "Invented new place",
+    });
+
+  expect(response.status).toBe(200);
+  expect(response.body.time).toBe("15:45");
+  expect(response.body.location).toBe("Invented new place");
+  const stored = await entryModel.findById(appointment.id);
+  expect(stored?.time).toBe("15:45");
+  expect(stored?.location).toBe("Invented new place");
+});
+
+test("PUT keeps the type of an appointment", async () => {
+  const appointment = await entryModel.create({
+    owner: "user-a",
+    type: "appointment",
+    title: "Invented appointment",
+    text: "Invented text",
+    time: "09:00",
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${appointment.id}`)
+    .send({
+      type: "entry",
+      title: "Invented appointment",
+      text: "Invented text",
+      time: "10:00",
+    });
+
+  expect(response.status).toBe(200);
+  expect(response.body.type).toBe("appointment");
+});
+
+test.each([
+  ["missing time", { title: "T", text: "X" }],
+  ["empty time", { title: "T", text: "X", time: "" }],
+  ["invalid time", { title: "T", text: "X", time: "25:99" }],
+  ["too long location", { title: "T", text: "X", time: "10:00", location: "a".repeat(101) }],
+])("PUT returns 400 and keeps the appointment unchanged for %s", async (_name, body) => {
+  const appointment = await entryModel.create({
+    owner: "user-a",
+    type: "appointment",
+    title: "Invented title",
+    text: "Invented text",
+    time: "09:00",
+    location: "Invented place",
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${appointment.id}`)
+    .send(body);
+
+  expect(response.status).toBe(400);
+  const stored = await entryModel.findById(appointment.id);
+  expect(stored?.title).toBe("Invented title");
+  expect(stored?.time).toBe("09:00");
+  expect(stored?.location).toBe("Invented place");
+});
+
+test("PUT ignores time and location for an entry that is not an appointment", async () => {
+  const entryOfA = await entryModel.create({
+    owner: "user-a",
+    title: "Invented title",
+    text: "Invented text",
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${entryOfA.id}`)
+    .send({ title: "T", text: "X", time: "10:00", location: "Invented place" });
+
+  expect(response.status).toBe(200);
+  const stored = await entryModel.findById(entryOfA.id);
+  expect(stored?.time).toBeUndefined();
+  expect(stored?.location).toBeUndefined();
+});
+
+test("POST returns 400 and stores nothing for an appointment with a location longer than 100 characters", async () => {
+  signInAs("user-a");
+
+  const response = await request(app).post("/api/entries").send({
+    type: "appointment",
+    title: "T",
+    text: "X",
+    time: "10:00",
+    location: "a".repeat(101),
+  });
+
+  expect(response.status).toBe(400);
+  expect(await entryModel.countDocuments()).toBe(0);
+});
+
+test("POST ignores time and location for an entry", async () => {
+  signInAs("user-a");
+
+  const response = await request(app).post("/api/entries").send({
+    type: "entry",
+    title: "T",
+    text: "X",
+    time: "not a time",
+    location: "Invented place",
+  });
+
+  expect(response.status).toBe(201);
+  expect(response.body.time).toBeUndefined();
+  expect(response.body.location).toBeUndefined();
+  const stored = await entryModel.findOne({ owner: "user-a" });
+  expect(stored?.time).toBeUndefined();
+  expect(stored?.location).toBeUndefined();
+});
+
+test("PUT ignores a location longer than 100 characters for an entry", async () => {
+  const entryOfA = await entryModel.create({
+    owner: "user-a",
+    title: "Invented title",
+    text: "Invented text",
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${entryOfA.id}`)
+    .send({ title: "T", text: "X", location: "a".repeat(101) });
+
+  expect(response.status).toBe(200);
+  const stored = await entryModel.findById(entryOfA.id);
+  expect(stored?.location).toBeUndefined();
+});

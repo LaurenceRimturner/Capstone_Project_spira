@@ -134,7 +134,8 @@
     resize: none;
   }
 
-  input[type="date"] {
+  input[type="date"],
+  input[type="time"] {
     color-scheme: dark;
   }
 }

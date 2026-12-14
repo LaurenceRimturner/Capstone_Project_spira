@@ -4,19 +4,27 @@ export type CreateEntryInput = {
   title: string;
   text: string;
   date: string;
+  type?: EntryType;
+  time?: string;
+  location?: string;
 };
+export type EntryType = "entry" | "appointment";
 
 export type Entry = {
   id: string;
   title: string;
   text: string;
   date: string;
+  type?: EntryType;
+  time?: string;
+  location?: string;
 };
 
 export type FormProps = {
   onSaved?: () => void;
   onCancel?: () => void;
   defaultDate?: string;
+  type?: EntryType;
 };
 
 export type HeaderProps = {
@@ -44,12 +52,19 @@ export type NotificationProps = AlertMessage;
 
 export type EditFormProps = {
   entry: Entry;
-  onSave: (date: string, title: string, text: string) => void;
+  onSave: (
+    date: string,
+    title: string,
+    text: string,
+    time: string,
+    location: string,
+  ) => void;
   onCancel: () => void;
 };
 
 export type AddEntryButtonProps = {
   day?: string;
+  prominent?: boolean;
   onSaved: () => void;
 };
 export type DeleteEntryButtonProps = {
@@ -60,4 +75,9 @@ export type ThreeDotMenuProps = {
   onToggle: () => void;
   onEdit: () => void;
   onDelete: () => void;
+};
+
+export type EntryTypePickerProps = {
+  onSelect: (type: EntryType) => void;
+  onCancel: () => void;
 };

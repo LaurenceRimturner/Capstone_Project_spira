@@ -37,7 +37,14 @@ entriesRouter.get("/:id", async (request, response) => {
   response.json(toEntry(entry));
 });
 
-function isValidEntry(title: unknown, text: unknown, date: unknown) {
+function isValidEntry(
+  title: unknown,
+  text: unknown,
+  date: unknown,
+  type?: unknown,
+  time?: unknown,
+  location?: unknown,
+) {
   const titleIsValid =
     typeof title === "string" &&
     title.trim() !== "" &&
@@ -52,25 +59,54 @@ function isValidEntry(title: unknown, text: unknown, date: unknown) {
     date === undefined ||
     (typeof date === "string" && !Number.isNaN(new Date(date).getTime()));
 
-  return titleIsValid && textIsValid && dateIsValid;
+  const types = ["entry", "appointment"];
+  const typeIsValid =
+    type === undefined || (typeof type === "string" && types.includes(type));
+
+  const timeIsValid =
+    type !== "appointment" ||
+    (typeof time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(time));
+
+  const locationIsValid =
+    type !== "appointment" ||
+    location === undefined ||
+    (typeof location === "string" && location.trim().length <= 100);
+
+  return (
+    titleIsValid &&
+    textIsValid &&
+    dateIsValid &&
+    typeIsValid &&
+    timeIsValid &&
+    locationIsValid
+  );
 }
 
 entriesRouter.post("/", async (request, response) => {
   const owner = response.locals.userId as string;
-  const { title, text, date } = request.body ?? {};
+  const { title, text, date, type, time, location } = request.body ?? {};
 
-  if (!isValidEntry(title, text, date)) {
+  if (!isValidEntry(title, text, date, type, time, location)) {
     response.status(400).json({ error: "Invalid entry" });
     return;
   }
 
-  const newEntry = await entryModel.create({ title, text, date, owner });
+  const appointmentFields = type === "appointment" ? { time, location } : {};
+
+  const newEntry = await entryModel.create({
+    title,
+    text,
+    date,
+    owner,
+    type,
+    ...appointmentFields,
+  });
   response.status(201).json(toEntry(newEntry));
 });
 
 entriesRouter.put("/:id", async (request, response) => {
   const owner = response.locals.userId as string;
-  const { title, text, date } = request.body ?? {};
+  const { title, text, date, time, location } = request.body ?? {};
 
   if (!isValidObjectId(request.params.id)) {
     response.status(404).json({ error: "Entry not found" });
@@ -88,13 +124,17 @@ entriesRouter.put("/:id", async (request, response) => {
     return;
   }
 
-  if (!isValidEntry(title, text, date)) {
+  if (!isValidEntry(title, text, date, entry.type, time, location)) {
     response.status(400).json({ error: "Invalid entry" });
     return;
   }
 
   entry.title = title;
   entry.text = text;
+  if (entry.type === "appointment") {
+    entry.time = time;
+    entry.location = location;
+  }
   if (date !== undefined) {
     entry.date = date;
   }

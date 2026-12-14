@@ -32,10 +32,18 @@ export default function Overview() {
     setAlert(null);
   }
 
-  async function handleSave(date: string, title: string, text: string) {
+  async function handleSave(
+    date: string,
+    title: string,
+    text: string,
+    time: string,
+    location: string,
+  ) {
     if (editingId === null) {
       return;
     }
+    const entry = entries?.find((e) => e.id === editingId);
+    const isAppointment = entry?.type === "appointment";
     setAlert(null);
 
     if (title.trim() === "" || text.trim() === "") {
@@ -43,8 +51,24 @@ export default function Overview() {
       return;
     }
 
+    if (isAppointment && time.trim() === "") {
+      setAlert({ message: "Bitte Zeit eintragen.", type: "error" });
+      return;
+    }
+
     try {
-      await updateEntry(editingId, title, text, date || undefined);
+      if (isAppointment) {
+        await updateEntry(
+          editingId,
+          title,
+          text,
+          date || undefined,
+          time,
+          location,
+        );
+      } else {
+        await updateEntry(editingId, title, text, date || undefined);
+      }
       setEditingId(null);
       await mutate();
       setAlert({ message: "Eintrag aktualisiert.", type: "success" });
@@ -100,7 +124,7 @@ export default function Overview() {
       <>
         {notification}
         <h3>Noch keine Einträge. Schreibe deinen ersten.</h3>
-        <AddEntryButton onSaved={handleAdded} />
+        <AddEntryButton prominent onSaved={handleAdded} />
       </>
     );
   }
@@ -111,7 +135,10 @@ export default function Overview() {
 
   return (
     <>
-      <h2>Zeitstrahl</h2>
+      <div className="flex flex-wrap items-center justify-between gap-13">
+        <h2>Zeitstrahl</h2>
+        <AddEntryButton prominent onSaved={handleAdded} />
+      </div>
       {notification}
       <FadeIn
         selector="li"
@@ -146,7 +173,17 @@ export default function Overview() {
                       />
                     ) : (
                       <>
+                        <span className="text-xs text-text-subtle">
+                          {entry.type === "appointment" ? "Termin" : "Eintrag"}
+                        </span>
                         <h4 className="pr-55">{entry.title}</h4>
+                        {entry.type === "appointment" && (
+                          <p>
+                            {entry.location
+                              ? `${entry.time} · ${entry.location}`
+                              : entry.time}
+                          </p>
+                        )}
                         <p>{entry.text.slice(0, 100)}</p>
                       </>
                     )}

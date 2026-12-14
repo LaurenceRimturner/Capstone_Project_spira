@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import gsap from "gsap";
 import { SWRConfig } from "swr";
@@ -336,12 +336,13 @@ async function openAddFormOfOlderDay() {
   await screen.findAllByRole("listitem");
   await userEvent.click(
     within(sectionOfDay("01 Feb 26")).getByRole("button", {
-      name: "+ Eintrag",
+      name: "Eintrag hinzufügen",
     }),
   );
+  await userEvent.click(screen.getByRole("button", { name: "Eintrag" }));
 }
 
-test("each day has an + Eintrag button below its list", async () => {
+test("each day has a + button below its list", async () => {
   vi.mocked(getEntries).mockResolvedValue(entriesOnTwoDays);
   renderOverview();
 
@@ -350,7 +351,7 @@ test("each day has an + Eintrag button below its list", async () => {
   for (const heading of ["01 Mär 26", "01 Feb 26"]) {
     const section = sectionOfDay(heading);
     const button = within(section).getByRole("button", {
-      name: "+ Eintrag",
+      name: "Eintrag hinzufügen",
     });
     const list = within(section).getByRole("list");
     expect(
@@ -358,8 +359,8 @@ test("each day has an + Eintrag button below its list", async () => {
     ).toBeTruthy();
   }
   expect(
-    screen.getAllByRole("button", { name: "+ Eintrag" }),
-  ).toHaveLength(2);
+    screen.getAllByRole("button", { name: "Eintrag hinzufügen" }),
+  ).toHaveLength(3);
 });
 
 test("the form for a new entry is closed by default", async () => {
@@ -374,7 +375,7 @@ test("the form for a new entry is closed by default", async () => {
   ).not.toBeInTheDocument();
 });
 
-test("+ Eintrag opens the form with the date of that day", async () => {
+test("+ and Eintrag open the form with the date of that day", async () => {
   await openAddFormOfOlderDay();
 
   expect(screen.getByLabelText("Datum")).toHaveValue("2026-02-01");
@@ -470,14 +471,15 @@ test.each([
   expect(screen.getByLabelText("Titel")).toBeInTheDocument();
 });
 
-test("without entries the + Eintrag button opens the form with today's date", async () => {
+test("without entries + and Eintrag open the form with today's date", async () => {
   vi.mocked(getEntries).mockResolvedValue([]);
   renderOverview();
 
   await screen.findByText("Noch keine Einträge. Schreibe deinen ersten.");
   await userEvent.click(
-    screen.getByRole("button", { name: "+ Eintrag" }),
+    screen.getByRole("button", { name: "Eintrag hinzufügen" }),
   );
+  await userEvent.click(screen.getByRole("button", { name: "Eintrag" }));
 
   expect(screen.getByLabelText("Datum")).toHaveValue(
     new Date().toLocaleDateString("en-CA"),
@@ -577,8 +579,9 @@ test("saving the first entry closes the form and shows the alert", async () => {
   renderOverview();
   await screen.findByText("Noch keine Einträge. Schreibe deinen ersten.");
   await userEvent.click(
-    screen.getByRole("button", { name: "+ Eintrag" }),
+    screen.getByRole("button", { name: "Eintrag hinzufügen" }),
   );
+  await userEvent.click(screen.getByRole("button", { name: "Eintrag" }));
   vi.mocked(createEntry).mockResolvedValue({
     id: "1",
     title: "Invented first title",
@@ -603,4 +606,221 @@ test("saving the first entry closes the form and shows the alert", async () => {
   );
   expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
   expect(await screen.findByText("Invented first title")).toBeInTheDocument();
+});
+
+const todayDate = () => new Date().toLocaleDateString("en-CA");
+
+async function openTopGrid() {
+  vi.mocked(getEntries).mockResolvedValue(entriesOnTwoDays);
+  renderOverview();
+  await screen.findAllByRole("listitem");
+  await userEvent.click(
+    screen.getAllByRole("button", { name: "Eintrag hinzufügen" })[0],
+  );
+}
+
+test("a + button above the timeline is shown when there are entries", async () => {
+  vi.mocked(getEntries).mockResolvedValue(entriesOnTwoDays);
+  renderOverview();
+
+  await screen.findAllByRole("listitem");
+
+  const button = screen.getAllByRole("button", { name: "Eintrag hinzufügen" })[0];
+  const firstList = screen.getAllByRole("list")[0];
+  expect(
+    button.compareDocumentPosition(firstList) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});
+
+test("without entries a + button is shown and no grid or form", async () => {
+  vi.mocked(getEntries).mockResolvedValue([]);
+  renderOverview();
+
+  await screen.findByText("Noch keine Einträge. Schreibe deinen ersten.");
+
+  expect(screen.getByRole("button", { name: "Eintrag hinzufügen" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Termin" })).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
+});
+
+test("the + above the timeline opens the grid", async () => {
+  await openTopGrid();
+
+  expect(screen.getByRole("button", { name: "Eintrag" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Termin" })).toBeInTheDocument();
+});
+
+test("Abbrechen in the grid above the timeline closes it and stores nothing", async () => {
+  await openTopGrid();
+
+  await userEvent.click(screen.getByRole("button", { name: "Abbrechen" }));
+
+  expect(screen.queryByRole("button", { name: "Termin" })).not.toBeInTheDocument();
+  expect(createEntry).not.toHaveBeenCalled();
+});
+
+test("choosing a type above the timeline opens the form with today's date", async () => {
+  await openTopGrid();
+
+  await userEvent.click(screen.getByRole("button", { name: "Eintrag" }));
+
+  expect(screen.getByLabelText("Datum")).toHaveValue(todayDate());
+});
+
+test("the date of an entry from above the timeline can be changed", async () => {
+  await openTopGrid();
+  vi.mocked(createEntry).mockResolvedValue({
+    id: "3",
+    title: "Invented new title",
+    text: "Invented new text",
+    date: "2026-04-01",
+  });
+
+  await userEvent.click(screen.getByRole("button", { name: "Eintrag" }));
+  await userEvent.clear(screen.getByLabelText("Datum"));
+  await userEvent.type(screen.getByLabelText("Datum"), "2026-04-01");
+  await userEvent.type(screen.getByLabelText("Titel"), "Invented new title");
+  await userEvent.type(screen.getByLabelText("Text"), "Invented new text");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(createEntry).toHaveBeenCalledWith({
+    date: "2026-04-01",
+    title: "Invented new title",
+    text: "Invented new text",
+  });
+});
+
+test("saving from above the timeline closes the form and shows the alert", async () => {
+  await openTopGrid();
+  vi.mocked(createEntry).mockResolvedValue({
+    id: "3",
+    title: "Invented new title",
+    text: "Invented new text",
+    date: todayDate(),
+  });
+
+  await userEvent.click(screen.getByRole("button", { name: "Eintrag" }));
+  await userEvent.type(screen.getByLabelText("Titel"), "Invented new title");
+  await userEvent.type(screen.getByLabelText("Text"), "Invented new text");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag gespeichert.");
+  expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
+});
+
+const inventedAppointment = {
+  id: "1",
+  type: "appointment" as const,
+  title: "Invented appointment",
+  text: "Invented text",
+  date: "2026-03-01",
+  time: "14:30",
+  location: "Invented place",
+};
+
+async function openEditOf(entry: typeof inventedAppointment | typeof inventedEntry) {
+  vi.mocked(getEntries).mockResolvedValue([entry]);
+  renderOverview();
+  await userEvent.click(await screen.findByRole("button", { name: "⋯" }));
+  await userEvent.click(screen.getByRole("button", { name: "Bearbeiten" }));
+}
+
+test("Bearbeiten on an appointment shows its time and location", async () => {
+  await openEditOf(inventedAppointment);
+
+  expect(screen.getByLabelText("Zeit")).toHaveValue("14:30");
+  expect(screen.getByLabelText("Ort")).toHaveValue("Invented place");
+});
+
+test("Bearbeiten on an entry shows neither time nor location", async () => {
+  await openEditOf(inventedEntry);
+
+  expect(screen.queryByLabelText("Zeit")).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Ort")).not.toBeInTheDocument();
+});
+
+test("saving a changed time and location of an appointment stores both", async () => {
+  await openEditOf(inventedAppointment);
+  vi.mocked(updateEntry).mockResolvedValue({
+    ...inventedAppointment,
+    time: "09:15",
+    location: "Invented new place",
+  });
+  vi.mocked(getEntries).mockResolvedValue([
+    { ...inventedAppointment, time: "09:15", location: "Invented new place" },
+  ]);
+
+  fireEvent.change(screen.getByLabelText("Zeit"), { target: { value: "09:15" } });
+  await userEvent.clear(screen.getByLabelText("Ort"));
+  await userEvent.type(screen.getByLabelText("Ort"), "Invented new place");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(updateEntry).toHaveBeenCalledWith(
+    "1",
+    "Invented appointment",
+    "Invented text",
+    "2026-03-01",
+    "09:15",
+    "Invented new place",
+  );
+  expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag aktualisiert.");
+  const row = (await screen.findByText("Invented appointment")).closest("li")!;
+  expect(row).toHaveTextContent("09:15");
+  expect(row).toHaveTextContent("Invented new place");
+});
+
+test("saving an appointment with an empty time shows a message and changes nothing", async () => {
+  await openEditOf(inventedAppointment);
+
+  fireEvent.change(screen.getByLabelText("Zeit"), { target: { value: "" } });
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(updateEntry).not.toHaveBeenCalled();
+  expect(screen.getByRole("alert")).toHaveTextContent("Bitte Zeit eintragen.");
+});
+
+test("a row shows its type as text", async () => {
+  vi.mocked(getEntries).mockResolvedValue([
+    { ...inventedEntry, id: "1", type: "entry" },
+    { ...inventedAppointment, id: "2" },
+    { ...inventedEntry, id: "3", title: "Invented entry without type" },
+  ]);
+  renderOverview();
+
+  const rows = await screen.findAllByRole("listitem");
+
+  expect(within(rows[0]).getByText("Eintrag")).toBeInTheDocument();
+  expect(within(rows[1]).getByText("Termin")).toBeInTheDocument();
+  expect(within(rows[2]).getByText("Eintrag")).toBeInTheDocument();
+});
+
+test("a row of an appointment shows its time and location", async () => {
+  vi.mocked(getEntries).mockResolvedValue([inventedAppointment]);
+  renderOverview();
+
+  const row = (await screen.findByText("Invented appointment")).closest("li")!;
+
+  expect(row).toHaveTextContent("14:30");
+  expect(row).toHaveTextContent("Invented place");
+});
+
+test("the time and the location of an appointment are separated by a dot", async () => {
+  vi.mocked(getEntries).mockResolvedValue([inventedAppointment]);
+  renderOverview();
+
+  const row = (await screen.findByText("Invented appointment")).closest("li")!;
+
+  expect(row).toHaveTextContent("14:30 · Invented place");
+});
+
+test("an appointment without a location shows only its time", async () => {
+  vi.mocked(getEntries).mockResolvedValue([
+    { ...inventedAppointment, location: undefined },
+  ]);
+  renderOverview();
+
+  const row = (await screen.findByText("Invented appointment")).closest("li")!;
+
+  expect(row).toHaveTextContent("14:30");
+  expect(row).not.toHaveTextContent("·");
 });

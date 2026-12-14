@@ -4,11 +4,7 @@ import Form from "../Form/Form";
 import EntryTypePicker from "../EntryTypePicker/EntryTypePicker";
 import type { AddEntryButtonProps, EntryType } from "../../types";
 
-export default function AddEntryButton({
-  day,
-  onSaved,
-  prominent,
-}: AddEntryButtonProps) {
+export default function AddEntryButton({ day, onSaved }: AddEntryButtonProps) {
   const [gridOpen, setGridOpen] = useState(false);
   const [selectedType, setSelectedType] = useState<EntryType | null>(null);
 
@@ -17,16 +13,18 @@ export default function AddEntryButton({
     setSelectedType(null);
   }
 
+  function handleSaved() {
+    close();
+    onSaved();
+  }
+
   if (selectedType) {
     return (
       <Form
         defaultDate={day}
         type={selectedType}
         onCancel={close}
-        onSaved={() => {
-          close();
-          onSaved();
-        }}
+        onSaved={handleSaved}
       />
     );
   }
@@ -35,16 +33,15 @@ export default function AddEntryButton({
     return <EntryTypePicker onSelect={setSelectedType} onCancel={close} />;
   }
 
-  if (prominent) {
+  if (day) {
     return (
       <button
         type="button"
         aria-label="Eintrag hinzufügen"
         onClick={() => setGridOpen(true)}
-        className="flex min-h-44 items-center gap-8 border-dashed border-border-strong bg-transparent px-21 text-sm text-text-muted hover:border-text-subtle hover:bg-transparent hover:text-text"
+        className="mx-auto flex h-34 w-34 items-center justify-center rounded-full border-border bg-transparent p-0 text-text-subtle hover:bg-transparent hover:text-text"
       >
-        <LuPlus aria-hidden="true" size={16} />
-        Eintrag
+        <LuPlus aria-hidden="true" size={24} />
       </button>
     );
   }
@@ -54,9 +51,10 @@ export default function AddEntryButton({
       type="button"
       aria-label="Eintrag hinzufügen"
       onClick={() => setGridOpen(true)}
-      className="mx-auto flex h-34 w-34 items-center justify-center rounded-full border-border bg-transparent p-0 text-text-subtle hover:bg-transparent hover:text-text"
+      className="flex min-h-44 items-center gap-8 border-dashed border-border-strong bg-transparent px-21 text-sm text-text-muted hover:border-text-subtle hover:bg-transparent hover:text-text"
     >
-      <LuPlus aria-hidden="true" size={24} />
+      <LuPlus aria-hidden="true" size={16} />
+      Eintrag
     </button>
   );
 }

@@ -26,6 +26,7 @@ export default function Overview() {
     const timer = setTimeout(() => setAlert(null), 3000);
     return () => clearTimeout(timer);
   }, [alert]);
+
   function startEdit(entry: Entry) {
     setEditingId(entry.id);
     setOpenMenuId(null);
@@ -85,6 +86,7 @@ export default function Overview() {
     await mutate();
     setAlert({ message: "Eintrag gespeichert.", type: "success" });
   }
+
   async function handleDelete(id: string) {
     setAlert(null);
     try {
@@ -124,7 +126,7 @@ export default function Overview() {
       <>
         {notification}
         <h3>Noch keine Einträge. Schreibe deinen ersten.</h3>
-        <AddEntryButton prominent onSaved={handleAdded} />
+        <AddEntryButton onSaved={handleAdded} />
       </>
     );
   }
@@ -137,7 +139,7 @@ export default function Overview() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-13">
         <h2>Zeitstrahl</h2>
-        <AddEntryButton prominent onSaved={handleAdded} />
+        <AddEntryButton onSaved={handleAdded} />
       </div>
       {notification}
       <FadeIn
@@ -155,7 +157,7 @@ export default function Overview() {
                 .map((entry) => (
                   <li
                     key={entry.id}
-                    className={`relative ml-34 flex flex-col items-start gap-8 rounded-sm border border-border bg-surface p-21 before:absolute before:top-34 before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted`}
+                    className="relative ml-34 flex flex-col items-start gap-8 rounded-sm border border-border bg-surface p-21 before:absolute before:top-34 before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted"
                   >
                     <ThreeDotMenu
                       open={openMenuId === entry.id}

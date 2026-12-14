@@ -1,4 +1,4 @@
-import { LuUser } from "react-icons/lu";
+import { LuLogOut, LuUser } from "react-icons/lu";
 import type { HeaderProps } from "../../types";
 
 export default function Header({ userName, onLogout }: HeaderProps) {
@@ -15,7 +15,17 @@ export default function Header({ userName, onLogout }: HeaderProps) {
             <span>{userName}</span>
           </div>
         )}
-        {onLogout && <button onClick={onLogout}>Abmelden</button>}
+        {onLogout && (
+          <button
+            type="button"
+            onClick={onLogout}
+            aria-label="Abmelden"
+            title="Abmelden"
+            className="flex min-h-34 min-w-34 items-center justify-center border-0 bg-transparent px-0 text-text-subtle hover:bg-transparent hover:text-text"
+          >
+            <LuLogOut aria-hidden="true" size={16} />
+          </button>
+        )}
       </div>
     </header>
   );

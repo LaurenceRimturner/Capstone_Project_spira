@@ -1,3 +1,5 @@
+export type EntryType = "entry" | "appointment";
+
 export type EntryDoc = {
   owner: string;
   title: string;
@@ -5,6 +7,9 @@ export type EntryDoc = {
   date: Date;
   createdAt: Date;
   updatedAt: Date;
+  type: EntryType;
+  time?: string;
+  location?: string;
 };
 
 export type Entry = {
@@ -12,4 +17,7 @@ export type Entry = {
   title: string;
   text: string;
   date: string;
+  type: EntryType;
+  time?: string;
+  location?: string;
 };

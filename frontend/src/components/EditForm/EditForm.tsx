@@ -2,6 +2,11 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import type { EditFormProps } from "../../types";
 
+const groupClass =
+  "flex basis-full flex-wrap gap-13 rounded-sm border border-border p-13";
+const fieldClass = "flex min-w-34 flex-1 basis-120 flex-col gap-8";
+const labelClass = "text-xs text-text-muted";
+
 export default function EditForm({ entry, onSave, onCancel }: EditFormProps) {
   const [date, setDate] = useState(entry.date.slice(0, 10));
   const [title, setTitle] = useState(entry.title);
@@ -18,33 +23,46 @@ export default function EditForm({ entry, onSave, onCancel }: EditFormProps) {
     <form onSubmit={handleSubmit}>
       <h2>Eintrag bearbeiten</h2>
 
-      <label htmlFor="edit-date">Datum</label>
-      <input
-        id="edit-date"
-        type="date"
-        value={date}
-        onChange={(e) => setDate(e.target.value)}
-      />
-
-      {entry.type === "appointment" && (
-        <>
-          <label htmlFor="time">Zeit</label>
+      <div className={entry.type === "appointment" ? groupClass : "flex basis-full"}>
+        <div className={fieldClass}>
+          <label htmlFor="edit-date" className={labelClass}>
+            Datum
+          </label>
           <input
-            id="time"
-            type="time"
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
+            id="edit-date"
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
           />
-          <label htmlFor="location">Ort</label>
-          <input
-            type="text"
-            id="location"
-            maxLength={100}
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-          />
-        </>
-      )}
+        </div>
+        {entry.type === "appointment" && (
+          <>
+            <div className={fieldClass}>
+              <label htmlFor="edit-time" className={labelClass}>
+                Zeit
+              </label>
+              <input
+                id="edit-time"
+                type="time"
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+              />
+            </div>
+            <div className="flex basis-full flex-col gap-8">
+              <label htmlFor="edit-location" className={labelClass}>
+                Ort
+              </label>
+              <input
+                id="edit-location"
+                type="text"
+                maxLength={100}
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+              />
+            </div>
+          </>
+        )}
+      </div>
       <label htmlFor="edit-title">Titel</label>
       <input
         id="edit-title"

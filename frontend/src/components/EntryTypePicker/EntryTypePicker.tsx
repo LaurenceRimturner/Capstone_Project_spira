@@ -1,23 +1,41 @@
-import { LuFileText, LuCalendarClock } from "react-icons/lu";
+import { LuFileText, LuCalendarClock, LuX } from "react-icons/lu";
+import FadeIn from "../FadeIn/FadeIn";
 import type { EntryTypePickerProps } from "../../types";
+
+const typeButtonClass =
+  "flex min-h-55 items-center gap-8 border-dashed border-border-strong px-21 text-sm bg-transparent text-text-muted hover:border-text-subtle hover:bg-transparent hover:text-text";
 
 export default function EntryTypePicker({
   onSelect,
   onCancel,
 }: EntryTypePickerProps) {
   return (
-    <div>
-      <button type="button" onClick={() => onSelect("entry")}>
-        <LuFileText aria-hidden="true" size={24} />
+    <FadeIn selector="button" className="flex flex-wrap items-center justify-center gap-8">
+      <button
+        type="button"
+        className={typeButtonClass}
+        onClick={() => onSelect("entry")}
+      >
+        <LuFileText aria-hidden="true" size={16} />
         Eintrag
       </button>
-      <button type="button" onClick={() => onSelect("appointment")}>
-        <LuCalendarClock aria-hidden="true" size={24} />
+      <button
+        type="button"
+        className={typeButtonClass}
+        onClick={() => onSelect("appointment")}
+      >
+        <LuCalendarClock aria-hidden="true" size={16} />
         Termin
       </button>
-      <button type="button" onClick={onCancel}>
-        Abbrechen
+      <button
+        type="button"
+        aria-label="Abbrechen"
+        title="Abbrechen"
+        className="flex h-34 w-34 items-center justify-center rounded-full border-0 bg-transparent p-0 text-text-subtle hover:bg-transparent hover:text-text"
+        onClick={onCancel}
+      >
+        <LuX aria-hidden="true" size={16} />
       </button>
-    </div>
+    </FadeIn>
   );
 }

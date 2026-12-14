@@ -779,7 +779,7 @@ test("saving an appointment with an empty time shows a message and changes nothi
   expect(screen.getByRole("alert")).toHaveTextContent("Bitte Zeit eintragen.");
 });
 
-test("a row shows the icon of its type", async () => {
+test("a row shows its type as text", async () => {
   vi.mocked(getEntries).mockResolvedValue([
     { ...inventedEntry, id: "1", type: "entry" },
     { ...inventedAppointment, id: "2" },
@@ -789,9 +789,9 @@ test("a row shows the icon of its type", async () => {
 
   const rows = await screen.findAllByRole("listitem");
 
-  expect(within(rows[0]).getByRole("img", { name: "Eintrag" })).toBeInTheDocument();
-  expect(within(rows[1]).getByRole("img", { name: "Termin" })).toBeInTheDocument();
-  expect(within(rows[2]).getByRole("img", { name: "Eintrag" })).toBeInTheDocument();
+  expect(within(rows[0]).getByText("Eintrag")).toBeInTheDocument();
+  expect(within(rows[1]).getByText("Termin")).toBeInTheDocument();
+  expect(within(rows[2]).getByText("Eintrag")).toBeInTheDocument();
 });
 
 test("a row of an appointment shows its time and location", async () => {

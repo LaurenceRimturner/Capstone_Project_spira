@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import useSWR from "swr";
-import { LuCalendarClock, LuFileText } from "react-icons/lu";
 import { getEntries, updateEntry, deleteEntry } from "../../api";
 import { formatDay } from "../../formatDay";
 import type { AlertMessage, Entry } from "../../types";
@@ -125,7 +124,7 @@ export default function Overview() {
       <>
         {notification}
         <h3>Noch keine Einträge. Schreibe deinen ersten.</h3>
-        <AddEntryButton onSaved={handleAdded} />
+        <AddEntryButton prominent onSaved={handleAdded} />
       </>
     );
   }
@@ -136,9 +135,11 @@ export default function Overview() {
 
   return (
     <>
-      <h2>Zeitstrahl</h2>
+      <div className="flex flex-wrap items-center justify-between gap-13">
+        <h2>Zeitstrahl</h2>
+        <AddEntryButton prominent onSaved={handleAdded} />
+      </div>
       {notification}
-      <AddEntryButton onSaved={handleAdded} />
       <FadeIn
         selector="li"
         className="relative flex flex-col gap-21 before:absolute before:top-0 before:bottom-0 before:left-13 before:w-px before:bg-border"
@@ -172,11 +173,9 @@ export default function Overview() {
                       />
                     ) : (
                       <>
-                        {entry.type === "appointment" ? (
-                          <LuCalendarClock role="img" aria-label="Termin" />
-                        ) : (
-                          <LuFileText role="img" aria-label="Eintrag" />
-                        )}
+                        <span className="text-xs text-text-subtle">
+                          {entry.type === "appointment" ? "Termin" : "Eintrag"}
+                        </span>
                         <h4 className="pr-55">{entry.title}</h4>
                         {entry.type === "appointment" && (
                           <p>

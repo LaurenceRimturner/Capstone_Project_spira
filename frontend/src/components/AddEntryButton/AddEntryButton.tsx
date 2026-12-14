@@ -4,7 +4,11 @@ import Form from "../Form/Form";
 import EntryTypePicker from "../EntryTypePicker/EntryTypePicker";
 import type { AddEntryButtonProps, EntryType } from "../../types";
 
-export default function AddEntryButton({ day, onSaved }: AddEntryButtonProps) {
+export default function AddEntryButton({
+  day,
+  onSaved,
+  prominent,
+}: AddEntryButtonProps) {
   const [gridOpen, setGridOpen] = useState(false);
   const [selectedType, setSelectedType] = useState<EntryType | null>(null);
 
@@ -32,12 +36,26 @@ export default function AddEntryButton({ day, onSaved }: AddEntryButtonProps) {
     return <EntryTypePicker onSelect={setSelectedType} onCancel={close} />;
   }
 
+  if (prominent) {
+    return (
+      <button
+        type="button"
+        aria-label="Eintrag hinzufügen"
+        onClick={() => setGridOpen(true)}
+        className="flex min-h-44 items-center gap-8 border-dashed border-border-strong bg-transparent px-21 text-sm text-text-muted hover:border-text-subtle hover:bg-transparent hover:text-text"
+      >
+        <LuPlus aria-hidden="true" size={16} />
+        Eintrag
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
       aria-label="Eintrag hinzufügen"
       onClick={() => setGridOpen(true)}
-      className="min-h-55 w-full border-dashed border-border bg-transparent textrder-border-strong hover:bg-transparent hover:text-text-muted"
+      className="mx-auto flex h-34 w-34 items-center justify-center rounded-full border-border bg-transparent p-0 text-text-subtle hover:bg-transparent hover:text-text"
     >
       <LuPlus aria-hidden="true" size={24} />
     </button>

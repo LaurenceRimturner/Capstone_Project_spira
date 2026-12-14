@@ -64,6 +64,7 @@ export type EditFormProps = {
 
 export type AddEntryButtonProps = {
   day?: string;
+  prominent?: boolean;
   onSaved: () => void;
 };
 export type DeleteEntryButtonProps = {

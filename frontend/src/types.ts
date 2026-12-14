@@ -28,6 +28,7 @@ export type FormProps = {
 };
 
 export type HeaderProps = {
+  userName?: string;
   onLogout?: () => void;
 };
 

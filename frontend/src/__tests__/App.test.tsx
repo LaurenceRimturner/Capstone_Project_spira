@@ -88,6 +88,23 @@ test("shows an alert and stays on the sign-in page when the provider returns an 
   ).toBeInTheDocument();
 });
 
+test("signed in user sees their name and a profile icon in the header", () => {
+  setSession({ user: { id: "user-a", name: "Test User" } });
+  render(<App />);
+
+  const header = screen.getByRole("banner");
+
+  expect(header).toHaveTextContent("Test User");
+  expect(header.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+});
+
+test("signed out user sees no name in the header", () => {
+  setSession(null);
+  render(<App />);
+
+  expect(screen.getByRole("banner")).not.toHaveTextContent("Test User");
+});
+
 test("signed in user can sign out", async () => {
   setSession({ user: { id: "user-a", name: "Test User" } });
   vi.mocked(authClient.signOut).mockResolvedValue({} as never);
@@ -173,7 +190,7 @@ test("a saved entry appears in the overview without reloading the page", async (
   ).not.toBeInTheDocument();
 });
 
-test("the header shows the app name but not the user's name", async () => {
+test("the header shows the app name and the user's name", async () => {
   setSession({ user: { id: "1", name: "Test Person" } });
   vi.mocked(getEntries).mockResolvedValue([]);
   render(
@@ -183,6 +200,6 @@ test("the header shows the app name but not the user's name", async () => {
   );
 
   expect(screen.getByRole("heading", { name: "spira" })).toBeInTheDocument();
-  expect(screen.queryByText(/Test Person/)).not.toBeInTheDocument();
+  expect(screen.getByText("Test Person")).toBeInTheDocument();
   await screen.findByText("Noch keine Einträge. Schreibe deinen ersten.");
 });

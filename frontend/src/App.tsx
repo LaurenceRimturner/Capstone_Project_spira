@@ -64,7 +64,7 @@ export default function App() {
 
   return (
     <main className="mx-auto max-w-page p-21">
-      <Header onLogout={logout} />
+      <Header userName={session.user.name} onLogout={logout} />
       <div id="notifications" />
       <Overview />
     </main>

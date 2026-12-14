@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import FadeUpDown from "../../animations/FadeUpDown";
 import type { NotificationProps } from "../../types";
 
 export default function Notification({ message, type }: NotificationProps) {
@@ -9,5 +10,7 @@ export default function Notification({ message, type }: NotificationProps) {
   );
   const container = document.getElementById("notifications");
 
-  return container ? createPortal(notification, container) : notification;
+  return container
+    ? createPortal(<FadeUpDown>{notification}</FadeUpDown>, container)
+    : notification;
 }

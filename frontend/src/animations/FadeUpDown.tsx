@@ -1,21 +1,17 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
-import type { FadeInProps } from "../../types";
+import type { FadeUpDownProps } from "./types";
 
-export default function FadeIn({ selector, className, children }: FadeInProps) {
+export default function FadeUpDown({ className, children }: FadeUpDownProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const context = gsap.context(() => {
-      gsap.from(ref.current!.querySelectorAll(selector), {
-        opacity: 0,
-        y: 13,
-        duration: 0.5,
-        stagger: 0.08,
-      });
+      gsap.from(ref.current, { opacity: 0, y: 13, duration: 0.3 });
+      gsap.to(ref.current, { opacity: 0, y: 13, duration: 0.4, delay: 2.6 });
     });
     return () => context.revert();
-  }, [selector]);
+  }, []);
 
   return (
     <div ref={ref} className={className}>

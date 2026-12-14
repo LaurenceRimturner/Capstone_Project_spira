@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 export type CreateEntryInput = {
   title: string;
   text: string;
@@ -28,19 +26,8 @@ export type FormProps = {
 };
 
 export type HeaderProps = {
+  userName?: string;
   onLogout?: () => void;
-};
-
-export type FadeSlideProps = {
-  show: boolean;
-  className?: string;
-  children: ReactNode;
-};
-
-export type FadeInProps = {
-  selector: string;
-  className?: string;
-  children: ReactNode;
 };
 
 export type AlertMessage = {

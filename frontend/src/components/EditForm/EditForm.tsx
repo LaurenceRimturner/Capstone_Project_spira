@@ -2,11 +2,6 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import type { EditFormProps } from "../../types";
 
-const groupClass =
-  "flex basis-full flex-wrap gap-13 rounded-sm border border-border p-13";
-const fieldClass = "flex min-w-34 flex-1 basis-120 flex-col gap-8";
-const labelClass = "text-xs text-text-muted";
-
 export default function EditForm({ entry, onSave, onCancel }: EditFormProps) {
   const [date, setDate] = useState(entry.date.slice(0, 10));
   const [title, setTitle] = useState(entry.title);
@@ -23,9 +18,9 @@ export default function EditForm({ entry, onSave, onCancel }: EditFormProps) {
     <form onSubmit={handleSubmit}>
       <h2>Eintrag bearbeiten</h2>
 
-      <div className={entry.type === "appointment" ? groupClass : "flex basis-full"}>
-        <div className={fieldClass}>
-          <label htmlFor="edit-date" className={labelClass}>
+      <div className="flex basis-full flex-wrap gap-13 rounded-sm border border-border p-13">
+        <div className="flex min-w-34 flex-1 basis-120 flex-col gap-8">
+          <label htmlFor="edit-date" className="text-xs text-text-muted">
             Datum
           </label>
           <input
@@ -37,8 +32,8 @@ export default function EditForm({ entry, onSave, onCancel }: EditFormProps) {
         </div>
         {entry.type === "appointment" && (
           <>
-            <div className={fieldClass}>
-              <label htmlFor="edit-time" className={labelClass}>
+            <div className="flex min-w-34 flex-1 basis-120 flex-col gap-8">
+              <label htmlFor="edit-time" className="text-xs text-text-muted">
                 Zeit
               </label>
               <input
@@ -49,7 +44,7 @@ export default function EditForm({ entry, onSave, onCancel }: EditFormProps) {
               />
             </div>
             <div className="flex basis-full flex-col gap-8">
-              <label htmlFor="edit-location" className={labelClass}>
+              <label htmlFor="edit-location" className="text-xs text-text-muted">
                 Ort
               </label>
               <input

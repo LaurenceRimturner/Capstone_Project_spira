@@ -18,9 +18,9 @@ export default function DeleteButton({ onDelete }: DeleteEntryButtonProps) {
         onClick={() => setConfirmingDelete(true)}
         aria-label="Löschen"
         title="Löschen"
-        className="flex min-h-44 min-w-44 items-center justify-center border-0 bg-transparent px-0 text-error hover:bg-transparent hover:text-error/70"
+        className="flex min-h-34 min-w-34 items-center justify-center border-0 bg-transparent px-0 text-error hover:bg-transparent hover:text-error/70"
       >
-        <LuTrash2 aria-hidden="true" size={24} />
+        <LuTrash2 aria-hidden="true" size={16} />
       </button>
       {confirmingDelete &&
         createPortal(
@@ -36,16 +36,16 @@ export default function DeleteButton({ onDelete }: DeleteEntryButtonProps) {
               <div className="flex gap-8">
                 <button
                   type="button"
-                  onClick={() => setConfirmingDelete(false)}
-                >
-                  Abbrechen
-                </button>
-                <button
-                  type="button"
                   onClick={confirm}
                   className="border-error bg-error text-bg hover:bg-error/80"
                 >
                   Endgültig löschen
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmingDelete(false)}
+                >
+                  Abbrechen
                 </button>
               </div>
             </div>

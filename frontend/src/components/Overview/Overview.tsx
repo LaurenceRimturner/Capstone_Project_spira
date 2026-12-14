@@ -7,7 +7,7 @@ import EditForm from "../EditForm/EditForm";
 import AddEntryButton from "../AddEntryButton/AddEntryButton";
 import ThreeDotMenu from "../ThreeDotMenu/ThreeDotMenu";
 import Notification from "../Notification/Notification";
-import FadeIn from "../FadeIn/FadeIn";
+import FadeIn from "../../animations/FadeIn";
 
 export default function Overview() {
   const {

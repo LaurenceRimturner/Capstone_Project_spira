@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import type { FadeSlideProps } from "../../types";
+import type { FadeSlideProps } from "./types";
 
 export default function FadeSlide({
   show,

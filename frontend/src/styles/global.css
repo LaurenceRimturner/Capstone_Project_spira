@@ -5,6 +5,12 @@
   body {
     margin: 0;
     background-color: var(--color-bg);
+    background-image: radial-gradient(
+      ellipse at bottom left,
+      rgb(156 143 255 / 0.1),
+      transparent 65%
+    );
+    background-attachment: fixed;
     color: var(--color-text);
     font-family: var(--font-sans);
     font-size: var(--text-sm);

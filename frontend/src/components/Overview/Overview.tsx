@@ -39,11 +39,11 @@ export default function Overview() {
     time: string,
     location: string,
   ) {
-    const entry = entries?.find((e) => e.id === editingId);
-    const isAppointment = entry?.type === "appointment";
     if (editingId === null) {
       return;
     }
+    const entry = entries?.find((e) => e.id === editingId);
+    const isAppointment = entry?.type === "appointment";
     setAlert(null);
 
     if (title.trim() === "" || text.trim() === "") {
@@ -179,7 +179,9 @@ export default function Overview() {
                         <h4 className="pr-55">{entry.title}</h4>
                         {entry.type === "appointment" && (
                           <p>
-                            {entry.time} {entry.location}
+                            {entry.location
+                              ? `${entry.time} · ${entry.location}`
+                              : entry.time}
                           </p>
                         )}
                         <p>{entry.text.slice(0, 100)}</p>

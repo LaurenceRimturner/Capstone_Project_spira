@@ -20,7 +20,6 @@ export default function AddEntryButton({
   if (selectedType) {
     return (
       <Form
-      
         defaultDate={day}
         type={selectedType}
         onCancel={close}

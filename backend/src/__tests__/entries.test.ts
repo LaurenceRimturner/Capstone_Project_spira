@@ -606,3 +606,54 @@ test("PUT ignores time and location for an entry that is not an appointment", as
   expect(stored?.time).toBeUndefined();
   expect(stored?.location).toBeUndefined();
 });
+
+test("POST returns 400 and stores nothing for an appointment with a location longer than 100 characters", async () => {
+  signInAs("user-a");
+
+  const response = await request(app).post("/api/entries").send({
+    type: "appointment",
+    title: "T",
+    text: "X",
+    time: "10:00",
+    location: "a".repeat(101),
+  });
+
+  expect(response.status).toBe(400);
+  expect(await entryModel.countDocuments()).toBe(0);
+});
+
+test("POST ignores time and location for an entry", async () => {
+  signInAs("user-a");
+
+  const response = await request(app).post("/api/entries").send({
+    type: "entry",
+    title: "T",
+    text: "X",
+    time: "not a time",
+    location: "Invented place",
+  });
+
+  expect(response.status).toBe(201);
+  expect(response.body.time).toBeUndefined();
+  expect(response.body.location).toBeUndefined();
+  const stored = await entryModel.findOne({ owner: "user-a" });
+  expect(stored?.time).toBeUndefined();
+  expect(stored?.location).toBeUndefined();
+});
+
+test("PUT ignores a location longer than 100 characters for an entry", async () => {
+  const entryOfA = await entryModel.create({
+    owner: "user-a",
+    title: "Invented title",
+    text: "Invented text",
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${entryOfA.id}`)
+    .send({ title: "T", text: "X", location: "a".repeat(101) });
+
+  expect(response.status).toBe(200);
+  const stored = await entryModel.findById(entryOfA.id);
+  expect(stored?.location).toBeUndefined();
+});

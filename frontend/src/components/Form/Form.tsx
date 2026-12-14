@@ -84,6 +84,7 @@ export default function Form({
     <form onSubmit={handleSubmit}>
       <h2>Neuer Eintrag</h2>
       {alert && <Notification message={alert.message} type={alert.type} />}
+
       <div className={type === "appointment" ? groupClass : "flex basis-full"}>
         <div className={fieldClass}>
           <label htmlFor="date" className={labelClass}>
@@ -124,6 +125,7 @@ export default function Form({
           </>
         )}
       </div>
+
       <label htmlFor="title">Titel</label>
       <input
         id="title"
@@ -132,6 +134,7 @@ export default function Form({
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
+
       <label htmlFor="text">Text</label>
       <textarea
         id="text"
@@ -139,6 +142,7 @@ export default function Form({
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
+
       <button disabled={isSaving} type="submit">
         Speichern
       </button>

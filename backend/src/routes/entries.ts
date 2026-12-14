@@ -68,6 +68,7 @@ function isValidEntry(
     (typeof time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(time));
 
   const locationIsValid =
+    type !== "appointment" ||
     location === undefined ||
     (typeof location === "string" && location.trim().length <= 100);
 
@@ -90,14 +91,15 @@ entriesRouter.post("/", async (request, response) => {
     return;
   }
 
+  const appointmentFields = type === "appointment" ? { time, location } : {};
+
   const newEntry = await entryModel.create({
     title,
     text,
     date,
     owner,
     type,
-    time,
-    location,
+    ...appointmentFields,
   });
   response.status(201).json(toEntry(newEntry));
 });

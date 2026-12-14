@@ -803,3 +803,24 @@ test("a row of an appointment shows its time and location", async () => {
   expect(row).toHaveTextContent("14:30");
   expect(row).toHaveTextContent("Invented place");
 });
+
+test("the time and the location of an appointment are separated by a dot", async () => {
+  vi.mocked(getEntries).mockResolvedValue([inventedAppointment]);
+  renderOverview();
+
+  const row = (await screen.findByText("Invented appointment")).closest("li")!;
+
+  expect(row).toHaveTextContent("14:30 · Invented place");
+});
+
+test("an appointment without a location shows only its time", async () => {
+  vi.mocked(getEntries).mockResolvedValue([
+    { ...inventedAppointment, location: undefined },
+  ]);
+  renderOverview();
+
+  const row = (await screen.findByText("Invented appointment")).closest("li")!;
+
+  expect(row).toHaveTextContent("14:30");
+  expect(row).not.toHaveTextContent("·");
+});

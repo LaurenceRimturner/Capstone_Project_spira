@@ -175,17 +175,16 @@ export default function Overview() {
                       />
                     ) : (
                       <>
-                        <span className="text-xs text-text-subtle">
-                          {entry.type === "appointment" ? "Termin" : "Eintrag"}
-                        </span>
+                        <div className="flex w-full pr-55 text-xs text-text-subtle">
+                          <span>
+                            {entry.type === "appointment" ? "Termin" : "Eintrag"}
+                          </span>
+                          <span className="flex-1 text-center">
+                            {entry.time}
+                            {entry.location && ` · ${entry.location}`}
+                          </span>
+                        </div>
                         <h4 className="pr-55">{entry.title}</h4>
-                        {entry.type === "appointment" && (
-                          <p>
-                            {entry.location
-                              ? `${entry.time} · ${entry.location}`
-                              : entry.time}
-                          </p>
-                        )}
                         <p>{entry.text.slice(0, 100)}</p>
                       </>
                     )}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import useSWR from "swr";
+import { LuCalendarClock, LuFileText } from "react-icons/lu";
 import { getEntries, updateEntry, deleteEntry } from "../../api";
 import { formatDay } from "../../formatDay";
 import type { AlertMessage, Entry } from "../../types";
@@ -32,7 +33,15 @@ export default function Overview() {
     setAlert(null);
   }
 
-  async function handleSave(date: string, title: string, text: string) {
+  async function handleSave(
+    date: string,
+    title: string,
+    text: string,
+    time: string,
+    location: string,
+  ) {
+    const entry = entries?.find((e) => e.id === editingId);
+    const isAppointment = entry?.type === "appointment";
     if (editingId === null) {
       return;
     }
@@ -43,8 +52,24 @@ export default function Overview() {
       return;
     }
 
+    if (isAppointment && time.trim() === "") {
+      setAlert({ message: "Bitte Zeit eintragen.", type: "error" });
+      return;
+    }
+
     try {
-      await updateEntry(editingId, title, text, date || undefined);
+      if (isAppointment) {
+        await updateEntry(
+          editingId,
+          title,
+          text,
+          date || undefined,
+          time,
+          location,
+        );
+      } else {
+        await updateEntry(editingId, title, text, date || undefined);
+      }
       setEditingId(null);
       await mutate();
       setAlert({ message: "Eintrag aktualisiert.", type: "success" });
@@ -147,7 +172,17 @@ export default function Overview() {
                       />
                     ) : (
                       <>
+                        {entry.type === "appointment" ? (
+                          <LuCalendarClock role="img" aria-label="Termin" />
+                        ) : (
+                          <LuFileText role="img" aria-label="Eintrag" />
+                        )}
                         <h4 className="pr-55">{entry.title}</h4>
+                        {entry.type === "appointment" && (
+                          <p>
+                            {entry.time} {entry.location}
+                          </p>
+                        )}
                         <p>{entry.text.slice(0, 100)}</p>
                       </>
                     )}

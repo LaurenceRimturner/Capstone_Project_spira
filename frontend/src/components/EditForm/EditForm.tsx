@@ -6,10 +6,12 @@ export default function EditForm({ entry, onSave, onCancel }: EditFormProps) {
   const [date, setDate] = useState(entry.date.slice(0, 10));
   const [title, setTitle] = useState(entry.title);
   const [text, setText] = useState(entry.text);
+  const [time, setTime] = useState(entry.time ?? "");
+  const [location, setLocation] = useState(entry.location ?? "");
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    onSave(date, title, text);
+    onSave(date, title, text, time, location);
   }
 
   return (
@@ -24,6 +26,25 @@ export default function EditForm({ entry, onSave, onCancel }: EditFormProps) {
         onChange={(e) => setDate(e.target.value)}
       />
 
+      {entry.type === "appointment" && (
+        <>
+          <label htmlFor="time">Zeit</label>
+          <input
+            id="time"
+            type="time"
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+          />
+          <label htmlFor="location">Ort</label>
+          <input
+            type="text"
+            id="location"
+            maxLength={100}
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+          />
+        </>
+      )}
       <label htmlFor="edit-title">Titel</label>
       <input
         id="edit-title"

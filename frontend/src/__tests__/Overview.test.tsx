@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import gsap from "gsap";
 import { SWRConfig } from "swr";
@@ -706,4 +706,100 @@ test("saving from above the timeline closes the form and shows the alert", async
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag gespeichert.");
   expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
+});
+
+const inventedAppointment = {
+  id: "1",
+  type: "appointment" as const,
+  title: "Invented appointment",
+  text: "Invented text",
+  date: "2026-03-01",
+  time: "14:30",
+  location: "Invented place",
+};
+
+async function openEditOf(entry: typeof inventedAppointment | typeof inventedEntry) {
+  vi.mocked(getEntries).mockResolvedValue([entry]);
+  renderOverview();
+  await userEvent.click(await screen.findByRole("button", { name: "⋯" }));
+  await userEvent.click(screen.getByRole("button", { name: "Bearbeiten" }));
+}
+
+test("Bearbeiten on an appointment shows its time and location", async () => {
+  await openEditOf(inventedAppointment);
+
+  expect(screen.getByLabelText("Zeit")).toHaveValue("14:30");
+  expect(screen.getByLabelText("Ort")).toHaveValue("Invented place");
+});
+
+test("Bearbeiten on an entry shows neither time nor location", async () => {
+  await openEditOf(inventedEntry);
+
+  expect(screen.queryByLabelText("Zeit")).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Ort")).not.toBeInTheDocument();
+});
+
+test("saving a changed time and location of an appointment stores both", async () => {
+  await openEditOf(inventedAppointment);
+  vi.mocked(updateEntry).mockResolvedValue({
+    ...inventedAppointment,
+    time: "09:15",
+    location: "Invented new place",
+  });
+  vi.mocked(getEntries).mockResolvedValue([
+    { ...inventedAppointment, time: "09:15", location: "Invented new place" },
+  ]);
+
+  fireEvent.change(screen.getByLabelText("Zeit"), { target: { value: "09:15" } });
+  await userEvent.clear(screen.getByLabelText("Ort"));
+  await userEvent.type(screen.getByLabelText("Ort"), "Invented new place");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(updateEntry).toHaveBeenCalledWith(
+    "1",
+    "Invented appointment",
+    "Invented text",
+    "2026-03-01",
+    "09:15",
+    "Invented new place",
+  );
+  expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag aktualisiert.");
+  const row = (await screen.findByText("Invented appointment")).closest("li")!;
+  expect(row).toHaveTextContent("09:15");
+  expect(row).toHaveTextContent("Invented new place");
+});
+
+test("saving an appointment with an empty time shows a message and changes nothing", async () => {
+  await openEditOf(inventedAppointment);
+
+  fireEvent.change(screen.getByLabelText("Zeit"), { target: { value: "" } });
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(updateEntry).not.toHaveBeenCalled();
+  expect(screen.getByRole("alert")).toHaveTextContent("Bitte Zeit eintragen.");
+});
+
+test("a row shows the icon of its type", async () => {
+  vi.mocked(getEntries).mockResolvedValue([
+    { ...inventedEntry, id: "1", type: "entry" },
+    { ...inventedAppointment, id: "2" },
+    { ...inventedEntry, id: "3", title: "Invented entry without type" },
+  ]);
+  renderOverview();
+
+  const rows = await screen.findAllByRole("listitem");
+
+  expect(within(rows[0]).getByRole("img", { name: "Eintrag" })).toBeInTheDocument();
+  expect(within(rows[1]).getByRole("img", { name: "Termin" })).toBeInTheDocument();
+  expect(within(rows[2]).getByRole("img", { name: "Eintrag" })).toBeInTheDocument();
+});
+
+test("a row of an appointment shows its time and location", async () => {
+  vi.mocked(getEntries).mockResolvedValue([inventedAppointment]);
+  renderOverview();
+
+  const row = (await screen.findByText("Invented appointment")).closest("li")!;
+
+  expect(row).toHaveTextContent("14:30");
+  expect(row).toHaveTextContent("Invented place");
 });

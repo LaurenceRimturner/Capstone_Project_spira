@@ -52,7 +52,13 @@ export type NotificationProps = AlertMessage;
 
 export type EditFormProps = {
   entry: Entry;
-  onSave: (date: string, title: string, text: string) => void;
+  onSave: (
+    date: string,
+    title: string,
+    text: string,
+    time: string,
+    location: string,
+  ) => void;
   onCancel: () => void;
 };
 

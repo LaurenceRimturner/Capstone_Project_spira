@@ -148,23 +148,32 @@
 
 @layer base {
   [role="alert"] {
-    padding: var(--spacing-8) var(--spacing-13);
+    padding: var(--spacing-13) var(--spacing-21);
     background-color: var(--color-surface);
     color: var(--color-text);
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-sm);
-    font-size: var(--text-xs);
+    border-radius: 2px;
+    font-size: var(--text-sm);
+    box-shadow: 0 8px 21px rgb(0 0 0 / 0.35);
   }
 }
 
 @layer base {
   [role="alert"][data-type="success"] {
-    color: var(--color-success);
+    background-color: color-mix(
+      in srgb,
+      var(--color-success) 40%,
+      var(--color-surface)
+    );
     border-color: var(--color-success);
   }
 
   [role="alert"][data-type="error"] {
-    color: var(--color-error);
+    background-color: color-mix(
+      in srgb,
+      var(--color-error) 40%,
+      var(--color-surface)
+    );
     border-color: var(--color-error);
   }
 }

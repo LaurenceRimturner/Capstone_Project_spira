@@ -5,11 +5,19 @@ import Notification from "../Notification/Notification";
 import type { AlertMessage, FormProps } from "../../types";
 
 const today = () => new Date().toLocaleDateString("en-CA");
+const now = () => new Date().toTimeString().slice(0, 5);
 
-export default function Form({ onSaved, onCancel, defaultDate }: FormProps) {
+export default function Form({
+  onSaved,
+  onCancel,
+  defaultDate,
+  type,
+}: FormProps) {
   const [date, setDate] = useState(defaultDate ?? today());
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
+  const [time, setTime] = useState(now());
+  const [location, setLocation] = useState("");
   const [alert, setAlert] = useState<AlertMessage | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -23,6 +31,8 @@ export default function Form({ onSaved, onCancel, defaultDate }: FormProps) {
     setDate(defaultDate ?? today());
     setTitle("");
     setText("");
+    setTime(now());
+    setLocation("");
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -33,10 +43,18 @@ export default function Form({ onSaved, onCancel, defaultDate }: FormProps) {
       setAlert({ message: "Bitte Titel und Text eintragen.", type: "error" });
       return;
     }
+    if (type === "appointment" && time.trim() === "") {
+      setAlert({ message: "Bitte Zeit eintragen.", type: "error" });
+      return;
+    }
 
     try {
       setIsSaving(true);
-      await createEntry({ date, title, text });
+      if (type === "appointment") {
+        await createEntry({ date, title, text, type, time, location });
+      } else {
+        await createEntry({ date, title, text });
+      }
       resetForm();
       setAlert({ message: "Eintrag gespeichert.", type: "success" });
       onSaved?.();
@@ -61,7 +79,6 @@ export default function Form({ onSaved, onCancel, defaultDate }: FormProps) {
     <form onSubmit={handleSubmit}>
       <h2>Neuer Eintrag</h2>
       {alert && <Notification message={alert.message} type={alert.type} />}
-
       <label htmlFor="date">Datum</label>
       <input
         id="date"
@@ -69,7 +86,25 @@ export default function Form({ onSaved, onCancel, defaultDate }: FormProps) {
         value={date}
         onChange={(e) => setDate(e.target.value)}
       />
-
+      {type === "appointment" && (
+        <>
+          <label htmlFor="time">Zeit</label>
+          <input
+            id="time"
+            type="time"
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+          />
+          <label htmlFor="location">Ort</label>
+          <input
+            type="text"
+            id="location"
+            maxLength={100}
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+          />
+        </>
+      )}
       <label htmlFor="title">Titel</label>
       <input
         id="title"
@@ -78,7 +113,6 @@ export default function Form({ onSaved, onCancel, defaultDate }: FormProps) {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
-
       <label htmlFor="text">Text</label>
       <textarea
         id="text"
@@ -86,7 +120,6 @@ export default function Form({ onSaved, onCancel, defaultDate }: FormProps) {
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-
       <button disabled={isSaving} type="submit">
         Speichern
       </button>

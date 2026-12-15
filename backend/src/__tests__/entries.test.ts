@@ -678,7 +678,6 @@ test("POST stores a milestone with title and text", async () => {
 
 test.each([
   ["missing title", { text: "X" }],
-  ["missing text", { title: "T" }],
   ["empty title", { title: "  ", text: "X" }],
 ])("POST returns 400 and stores nothing for a milestone with %s", async (_name, body) => {
   signInAs("user-a");
@@ -733,4 +732,94 @@ test("PUT keeps the type of a milestone and updates title and text", async () =>
   const stored = await entryModel.findById(milestone.id);
   expect(stored?.title).toBe("Invented new title");
   expect(stored?.text).toBe("Invented new text");
+});
+
+test.each([
+  ["missing text", {}],
+  ["empty text", { text: "" }],
+  ["whitespace text", { text: "   " }],
+])("POST stores a milestone with %s", async (_name, body) => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ type: "milestone", title: "Invented milestone", ...body });
+
+  expect(response.status).toBe(201);
+  expect(response.body.type).toBe("milestone");
+  expect(response.body.text).toBe("");
+  expect(await entryModel.countDocuments()).toBe(1);
+});
+
+test("POST returns 400 for a milestone with a text longer than 5000 characters", async () => {
+  signInAs("user-a");
+
+  const response = await request(app).post("/api/entries").send({
+    type: "milestone",
+    title: "Invented milestone",
+    text: "a".repeat(5001),
+  });
+
+  expect(response.status).toBe(400);
+  expect(await entryModel.countDocuments()).toBe(0);
+});
+
+test.each([
+  ["entry", {}],
+  ["appointment", { time: "10:00" }],
+])("POST still requires a text for an %s", async (type, extra) => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ type, title: "Invented title", ...extra });
+
+  expect(response.status).toBe(400);
+  expect(await entryModel.countDocuments()).toBe(0);
+});
+
+test("a stored milestone without a text is returned with an empty text", async () => {
+  const milestone = await entryModel.create({
+    owner: "user-a",
+    type: "milestone",
+    title: "Invented milestone",
+  });
+  signInAs("user-a");
+
+  const response = await request(app).get(`/api/entries/${milestone.id}`);
+
+  expect(response.status).toBe(200);
+  expect(response.body.text).toBe("");
+});
+
+test("PUT saves a milestone with an empty text", async () => {
+  const milestone = await entryModel.create({
+    owner: "user-a",
+    type: "milestone",
+    title: "Invented milestone",
+    text: "Invented text",
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${milestone.id}`)
+    .send({ title: "Invented milestone", text: "" });
+
+  expect(response.status).toBe(200);
+  expect(response.body.text).toBe("");
+});
+
+test("PUT still requires a text for an entry", async () => {
+  const entryOfA = await entryModel.create({
+    owner: "user-a",
+    title: "Invented title",
+    text: "Invented text",
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${entryOfA.id}`)
+    .send({ title: "Invented title", text: "" });
+
+  expect(response.status).toBe(400);
 });

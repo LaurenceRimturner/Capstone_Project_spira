@@ -6,7 +6,14 @@ export const entrySchema = new Schema<EntryDoc>(
   {
     owner: { type: String, required: true, index: true },
     title: { type: String, required: true, trim: true, maxlength: 100 },
-    text: { type: String, required: true, maxlength: 5000, trim: true },
+    text: {
+      type: String,
+      required: function (this: EntryDoc) {
+        return this.type !== "milestone";
+      },
+      maxlength: 5000,
+      trim: true,
+    },
     date: { type: Date, default: Date.now },
     type: {
       type: String,
@@ -25,7 +32,7 @@ export const toEntry = (entry: HydratedDocument<EntryDoc>): Entry => {
   return {
     id: entry._id.toString(),
     title: entry.title,
-    text: entry.text,
+    text: entry.text ?? "",
     date: entry.date.toISOString(),
     type: entry.type ?? "entry",
     time: entry.time,

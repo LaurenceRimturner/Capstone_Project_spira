@@ -51,9 +51,12 @@ function isValidEntry(
     title.trim().length <= 100;
 
   const textIsValid =
-    typeof text === "string" &&
-    text.trim() !== "" &&
-    text.trim().length <= 5000;
+    type === "milestone"
+      ? text === undefined ||
+        (typeof text === "string" && text.trim().length <= 5000)
+      : typeof text === "string" &&
+        text.trim() !== "" &&
+        text.trim().length <= 5000;
 
   const dateIsValid =
     date === undefined ||

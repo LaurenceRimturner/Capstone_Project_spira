@@ -6,7 +6,7 @@ export type CreateEntryInput = {
   time?: string;
   location?: string;
 };
-export type EntryType = "entry" | "appointment";
+export type EntryType = "entry" | "appointment" | "milestone";
 
 export type Entry = {
   id: string;
@@ -64,6 +64,21 @@ export type ThreeDotMenuProps = {
   onToggle: () => void;
   onEdit: () => void;
   onDelete: () => void;
+};
+
+export type FilePickerProps = {
+  onReject: (message: string) => void;
+};
+
+export type EntryCardProps = {
+  entry: Entry;
+  menuOpen: boolean;
+  editing: boolean;
+  onToggleMenu: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  onSave: EditFormProps["onSave"];
+  onCancelEdit: () => void;
 };
 
 export type EntryTypePickerProps = {

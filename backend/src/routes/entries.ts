@@ -51,15 +51,18 @@ function isValidEntry(
     title.trim().length <= 100;
 
   const textIsValid =
-    typeof text === "string" &&
-    text.trim() !== "" &&
-    text.trim().length <= 5000;
+    type === "milestone"
+      ? text === undefined ||
+        (typeof text === "string" && text.trim().length <= 5000)
+      : typeof text === "string" &&
+        text.trim() !== "" &&
+        text.trim().length <= 5000;
 
   const dateIsValid =
     date === undefined ||
     (typeof date === "string" && !Number.isNaN(new Date(date).getTime()));
 
-  const types = ["entry", "appointment"];
+  const types = ["entry", "appointment", "milestone"];
   const typeIsValid =
     type === undefined || (typeof type === "string" && types.includes(type));
 

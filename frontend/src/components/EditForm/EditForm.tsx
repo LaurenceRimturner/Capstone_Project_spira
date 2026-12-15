@@ -18,8 +18,8 @@ export default function EditForm({ entry, onSave, onCancel }: EditFormProps) {
     <form onSubmit={handleSubmit}>
       <h2>Eintrag bearbeiten</h2>
 
-      <div className="flex basis-full flex-wrap gap-13 rounded-sm border border-border p-13">
-        <div className="flex min-w-34 flex-1 basis-120 flex-col gap-8">
+      <div className="flex basis-full flex-wrap gap-13 border-b border-border pb-21">
+        <div className="flex min-w-34 flex-1 basis-120 flex-col gap-5">
           <label htmlFor="edit-date" className="text-xs text-text-muted">
             Datum
           </label>
@@ -32,7 +32,7 @@ export default function EditForm({ entry, onSave, onCancel }: EditFormProps) {
         </div>
         {entry.type === "appointment" && (
           <>
-            <div className="flex min-w-34 flex-1 basis-120 flex-col gap-8">
+            <div className="flex min-w-34 flex-1 basis-120 flex-col gap-5">
               <label htmlFor="edit-time" className="text-xs text-text-muted">
                 Zeit
               </label>
@@ -43,8 +43,12 @@ export default function EditForm({ entry, onSave, onCancel }: EditFormProps) {
                 onChange={(e) => setTime(e.target.value)}
               />
             </div>
-            <div className="flex basis-full flex-col gap-8">
-              <label htmlFor="edit-location" className="text-xs text-text-muted">
+            <div className="flex basis-full flex-col gap-5">
+              <label
+                htmlFor="edit-location"
+                data-optional
+                className="text-xs text-text-muted"
+              >
                 Ort
               </label>
               <input
@@ -67,7 +71,12 @@ export default function EditForm({ entry, onSave, onCancel }: EditFormProps) {
         onChange={(e) => setTitle(e.target.value)}
       />
 
-      <label htmlFor="edit-text">Text</label>
+      <label
+        htmlFor="edit-text"
+        data-optional={entry.type === "milestone" ? "" : undefined}
+      >
+        Text
+      </label>
       <textarea
         id="edit-text"
         maxLength={5000}

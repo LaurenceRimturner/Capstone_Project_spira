@@ -1,4 +1,4 @@
-export type EntryType = "entry" | "appointment";
+export type EntryType = "entry" | "appointment" | "milestone";
 
 export type EntryDoc = {
   owner: string;

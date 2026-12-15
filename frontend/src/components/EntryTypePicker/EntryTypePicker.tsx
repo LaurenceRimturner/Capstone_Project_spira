@@ -1,4 +1,4 @@
-import { LuFileText, LuCalendarClock, LuX } from "react-icons/lu";
+import { LuFileText, LuCalendarClock, LuX, LuTrophy } from "react-icons/lu";
 import FadeIn from "../../animations/FadeIn";
 import type { EntryTypePickerProps } from "../../types";
 
@@ -7,7 +7,10 @@ export default function EntryTypePicker({
   onCancel,
 }: EntryTypePickerProps) {
   return (
-    <FadeIn selector="button" className="flex flex-wrap items-center justify-center gap-8">
+    <FadeIn
+      selector="button"
+      className="flex flex-wrap items-center justify-center gap-8"
+    >
       <button
         type="button"
         className="flex min-h-55 items-center gap-8 border-dashed border-border-strong px-21 text-sm bg-transparent text-text-muted hover:border-text-subtle hover:bg-transparent hover:text-text"
@@ -23,6 +26,14 @@ export default function EntryTypePicker({
       >
         <LuCalendarClock aria-hidden="true" size={16} />
         Termin
+      </button>
+      <button
+        type="button"
+        className="flex min-h-55 items-center gap-8 border-dashed border-border-strong px-21 text-sm bg-transparent text-text-muted hover:border-text-subtle hover:bg-transparent hover:text-text"
+        onClick={() => onSelect("milestone")}
+      >
+        <LuTrophy aria-hidden="true" size={16} />
+        Meilenstein
       </button>
       <button
         type="button"

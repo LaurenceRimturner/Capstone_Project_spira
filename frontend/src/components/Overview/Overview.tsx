@@ -3,9 +3,8 @@ import useSWR from "swr";
 import { getEntries, updateEntry, deleteEntry } from "../../api";
 import { formatDay } from "../../formatDay";
 import type { AlertMessage, Entry } from "../../types";
-import EditForm from "../EditForm/EditForm";
+import EntryCard from "../EntryCard/EntryCard";
 import AddEntryButton from "../AddEntryButton/AddEntryButton";
-import ThreeDotMenu from "../ThreeDotMenu/ThreeDotMenu";
 import Notification from "../Notification/Notification";
 import FadeIn from "../../animations/FadeIn";
 
@@ -45,9 +44,14 @@ export default function Overview() {
     }
     const entry = entries?.find((e) => e.id === editingId);
     const isAppointment = entry?.type === "appointment";
+    const isMilestone = entry?.type === "milestone";
     setAlert(null);
 
-    if (title.trim() === "" || text.trim() === "") {
+    if (isMilestone && title.trim() === "") {
+      setAlert({ message: "Bitte Titel eintragen.", type: "error" });
+      return;
+    }
+    if (!isMilestone && (title.trim() === "" || text.trim() === "")) {
       setAlert({ message: "Bitte Titel und Text eintragen.", type: "error" });
       return;
     }
@@ -151,47 +155,23 @@ export default function Overview() {
             <h3 className="relative ml-34 font-serif text-lg font-normal before:absolute before:top-1/2 before:left-[calc(var(--spacing-13)-var(--spacing-34)+0.5px)] before:h-21 before:w-21 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text">
               {formatDay(day)}
             </h3>
-            <ul className="m-0 flex list-none flex-col gap-13 p-0">
+            <ul className="m-0 flex list-none flex-col gap-30 p-0">
               {newestFirst
                 .filter((e) => e.date.slice(0, 10) === day)
                 .map((entry) => (
-                  <li
+                  <EntryCard
                     key={entry.id}
-                    data-type={entry.type}
-                    className="relative ml-34 flex flex-col items-start gap-8 rounded-sm border border-border bg-surface p-21 before:absolute before:top-34 before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted"
-                  >
-                    <ThreeDotMenu
-                      open={openMenuId === entry.id}
-                      onToggle={() =>
-                        setOpenMenuId(openMenuId === entry.id ? null : entry.id)
-                      }
-                      onEdit={() => startEdit(entry)}
-                      onDelete={() => handleDelete(entry.id)}
-                    />
-                    {editingId === entry.id ? (
-                      <EditForm
-                        entry={entry}
-                        onSave={handleSave}
-                        onCancel={() => setEditingId(null)}
-                      />
-                    ) : (
-                      <>
-                        <div className="flex w-full pr-55 text-xs text-text-subtle">
-                          <span>
-                            {entry.type === "appointment"
-                              ? "Termin"
-                              : "Eintrag"}
-                          </span>
-                          <span className="flex-1 text-center">
-                            {entry.time}
-                            {entry.location && ` · ${entry.location}`}
-                          </span>
-                        </div>
-                        <h4 className="pr-55">{entry.title}</h4>
-                        <p>{entry.text.slice(0, 100)}</p>
-                      </>
-                    )}
-                  </li>
+                    entry={entry}
+                    menuOpen={openMenuId === entry.id}
+                    editing={editingId === entry.id}
+                    onToggleMenu={() =>
+                      setOpenMenuId(openMenuId === entry.id ? null : entry.id)
+                    }
+                    onEdit={() => startEdit(entry)}
+                    onDelete={() => handleDelete(entry.id)}
+                    onSave={handleSave}
+                    onCancelEdit={() => setEditingId(null)}
+                  />
                 ))}
             </ul>
             <div className="ml-34">

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { createEntry } from "../../api";
 import Notification from "../Notification/Notification";
+import FilePicker from "../FilePicker/FilePicker";
 import type { AlertMessage, FormProps } from "../../types";
 
 const today = () => new Date().toLocaleDateString("en-CA");
@@ -18,6 +19,7 @@ export default function Form({
   const [text, setText] = useState("");
   const [time, setTime] = useState(now());
   const [location, setLocation] = useState("");
+  const [fileKey, setFileKey] = useState(0);
   const [alert, setAlert] = useState<AlertMessage | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -33,13 +35,19 @@ export default function Form({
     setText("");
     setTime(now());
     setLocation("");
+    setFileKey((key) => key + 1);
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setAlert(null);
 
-    if (title.trim() === "" || text.trim() === "") {
+    const isMilestone = type === "milestone";
+    if (isMilestone && title.trim() === "") {
+      setAlert({ message: "Bitte Titel eintragen.", type: "error" });
+      return;
+    }
+    if (!isMilestone && (title.trim() === "" || text.trim() === "")) {
       setAlert({ message: "Bitte Titel und Text eintragen.", type: "error" });
       return;
     }
@@ -52,9 +60,12 @@ export default function Form({
       setIsSaving(true);
       if (type === "appointment") {
         await createEntry({ date, title, text, type, time, location });
+      } else if (type === "milestone") {
+        await createEntry({ date, title, text, type });
       } else {
         await createEntry({ date, title, text });
       }
+
       resetForm();
       setAlert({ message: "Eintrag gespeichert.", type: "success" });
       onSaved?.();
@@ -80,8 +91,8 @@ export default function Form({
       <h2>Neuer Eintrag</h2>
       {alert && <Notification message={alert.message} type={alert.type} />}
 
-      <div className="flex basis-full flex-wrap gap-13 rounded-sm border border-border p-13">
-        <div className="flex min-w-34 flex-1 basis-120 flex-col gap-8">
+      <div className="flex basis-full flex-wrap gap-13 border-b border-border pb-21">
+        <div className="flex min-w-34 flex-1 basis-120 flex-col gap-5">
           <label htmlFor="date" className="text-xs text-text-muted">
             Datum
           </label>
@@ -94,7 +105,7 @@ export default function Form({
         </div>
         {type === "appointment" && (
           <>
-            <div className="flex min-w-34 flex-1 basis-120 flex-col gap-8">
+            <div className="flex min-w-34 flex-1 basis-120 flex-col gap-5">
               <label htmlFor="time" className="text-xs text-text-muted">
                 Zeit
               </label>
@@ -105,8 +116,12 @@ export default function Form({
                 onChange={(e) => setTime(e.target.value)}
               />
             </div>
-            <div className="flex basis-full flex-col gap-8">
-              <label htmlFor="location" className="text-xs text-text-muted">
+            <div className="flex basis-full flex-col gap-5">
+              <label
+                htmlFor="location"
+                data-optional
+                className="text-xs text-text-muted"
+              >
                 Ort
               </label>
               <input
@@ -130,13 +145,21 @@ export default function Form({
         onChange={(e) => setTitle(e.target.value)}
       />
 
-      <label htmlFor="text">Text</label>
+      <label htmlFor="text" data-optional={type === "milestone" ? "" : undefined}>
+        Text
+      </label>
       <textarea
         id="text"
         maxLength={5000}
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
+      {type === "milestone" && (
+        <FilePicker
+          key={fileKey}
+          onReject={(message) => setAlert({ message, type: "error" })}
+        />
+      )}
 
       <button disabled={isSaving} type="submit">
         Speichern

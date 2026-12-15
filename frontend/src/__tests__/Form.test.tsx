@@ -377,6 +377,35 @@ describe("milestone", () => {
     expect(screen.queryByRole("img", { name: "Vorschau" })).not.toBeInTheDocument();
   });
 
+  test("without a file the picker shows a German hint", () => {
+    render(<Form type="milestone" />);
+
+    expect(screen.getByText("Datei auswählen (Bild oder PDF)")).toBeInTheDocument();
+  });
+
+  test("the file name and an icon are shown inside the picker", async () => {
+    render(<Form type="milestone" />);
+    const input = screen.getByLabelText("Dokumente");
+
+    await upload.upload(input, pdf);
+
+    const picker = screen.getByText("invented.pdf").closest("label")!;
+    expect(picker).toHaveAttribute("for", input.id);
+    expect(picker.querySelector("svg")).toBeInTheDocument();
+    expect(screen.queryByText("Datei auswählen (Bild oder PDF)")).not.toBeInTheDocument();
+  });
+
+  test("the preview and the file name of an image are shown inside the picker", async () => {
+    render(<Form type="milestone" />);
+    const input = screen.getByLabelText("Dokumente");
+
+    await upload.upload(input, image);
+
+    const picker = screen.getByText("invented.png").closest("label")!;
+    expect(picker).toHaveAttribute("for", input.id);
+    expect(picker).toContainElement(screen.getByRole("img", { name: "Vorschau" }));
+  });
+
   test("choosing a file that is neither an image nor a PDF shows a message and no preview", async () => {
     render(<Form type="milestone" />);
 

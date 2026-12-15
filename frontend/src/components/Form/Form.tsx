@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { createEntry } from "../../api";
 import Notification from "../Notification/Notification";
-import { LuFile, LuImage } from "react-icons/lu";
+import { LuFile, LuUpload } from "react-icons/lu";
 import type { AlertMessage, FormProps } from "../../types";
 
 const today = () => new Date().toLocaleDateString("en-CA");
@@ -105,7 +105,9 @@ export default function Form({
       return;
     }
     setUpload(file);
-    setPreviewUrl(file?.type.startsWith("image/") ? URL.createObjectURL(file) : null);
+    setPreviewUrl(
+      file?.type.startsWith("image/") ? URL.createObjectURL(file) : null,
+    );
   }
 
   return (
@@ -176,27 +178,35 @@ export default function Form({
             Dokumente
           </label>
 
-          <input
-            id="milestone"
-            type="file"
-            ref={fileInput}
-            onChange={handleFileChange}
-          />
-          {upload && previewUrl && (
-            <>
-              <img src={previewUrl} alt="Vorschau" />
-              <div className="flex items-center justify-center gap-10">
-                <LuImage />
-                <p>{upload.name}</p>
-              </div>
-            </>
-          )}
-          {upload && !previewUrl && (
-            <div className="flex items-center justify-center gap-10">
-              <LuFile />
-              <p>{upload.name}</p>
-            </div>
-          )}
+          <div className="basis-full">
+            <input
+              id="milestone"
+              type="file"
+              ref={fileInput}
+              className="peer sr-only min-h-0"
+              onChange={handleFileChange}
+            />
+            <label
+              htmlFor="milestone"
+              className="flex min-h-34 cursor-pointer items-center gap-10 rounded-sm border border-border bg-surface px-13 py-8 text-text-muted hover:bg-border peer-focus-visible:outline peer-focus-visible:outline-accent"
+            >
+              {previewUrl && (
+                <img
+                  src={previewUrl}
+                  alt="Vorschau"
+                  className="h-34 w-34 rounded-sm object-cover"
+                />
+              )}
+              {upload ? (
+                <LuFile aria-hidden="true" />
+              ) : (
+                <LuUpload aria-hidden="true" />
+              )}
+              <span>
+                {upload ? upload.name : "Datei auswählen (Bild oder PDF)"}
+              </span>
+            </label>
+          </div>
         </>
       )}
 

@@ -83,6 +83,11 @@
     color: var(--color-text-muted);
   }
 
+  label[data-optional]::after {
+    content: " (optional)";
+    color: color-mix(in srgb, var(--color-text) 40%, transparent);
+  }
+
   button {
     min-height: var(--spacing-34);
     padding: 0 var(--spacing-13);

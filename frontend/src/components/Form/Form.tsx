@@ -121,8 +121,8 @@ export default function Form({
       <h2>Neuer Eintrag</h2>
       {alert && <Notification message={alert.message} type={alert.type} />}
 
-      <div className="flex basis-full flex-wrap gap-13 rounded-sm border border-border p-13">
-        <div className="flex min-w-34 flex-1 basis-120 flex-col gap-8">
+      <div className="flex basis-full flex-wrap gap-13 border-b border-border pb-21">
+        <div className="flex min-w-34 flex-1 basis-120 flex-col gap-5">
           <label htmlFor="date" className="text-xs text-text-muted">
             Datum
           </label>
@@ -135,7 +135,7 @@ export default function Form({
         </div>
         {type === "appointment" && (
           <>
-            <div className="flex min-w-34 flex-1 basis-120 flex-col gap-8">
+            <div className="flex min-w-34 flex-1 basis-120 flex-col gap-5">
               <label htmlFor="time" className="text-xs text-text-muted">
                 Zeit
               </label>
@@ -146,8 +146,12 @@ export default function Form({
                 onChange={(e) => setTime(e.target.value)}
               />
             </div>
-            <div className="flex basis-full flex-col gap-8">
-              <label htmlFor="location" className="text-xs text-text-muted">
+            <div className="flex basis-full flex-col gap-5">
+              <label
+                htmlFor="location"
+                data-optional
+                className="text-xs text-text-muted"
+              >
                 Ort
               </label>
               <input
@@ -171,7 +175,9 @@ export default function Form({
         onChange={(e) => setTitle(e.target.value)}
       />
 
-      <label htmlFor="text">Text</label>
+      <label htmlFor="text" data-optional={type === "milestone" ? "" : undefined}>
+        Text
+      </label>
       <textarea
         id="text"
         maxLength={5000}
@@ -180,7 +186,11 @@ export default function Form({
       />
       {type === "milestone" && (
         <>
-          <label htmlFor="milestone" className="text-xs text-text-muted">
+          <label
+            htmlFor="milestone"
+            data-optional
+            className="text-xs text-text-muted"
+          >
             Dokumente
           </label>
 

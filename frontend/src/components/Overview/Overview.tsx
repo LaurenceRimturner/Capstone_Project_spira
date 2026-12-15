@@ -157,6 +157,7 @@ export default function Overview() {
                 .map((entry) => (
                   <li
                     key={entry.id}
+                    data-type={entry.type}
                     className="relative ml-34 flex flex-col items-start gap-8 rounded-sm border border-border bg-surface p-21 before:absolute before:top-34 before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted"
                   >
                     <ThreeDotMenu
@@ -177,7 +178,9 @@ export default function Overview() {
                       <>
                         <div className="flex w-full pr-55 text-xs text-text-subtle">
                           <span>
-                            {entry.type === "appointment" ? "Termin" : "Eintrag"}
+                            {entry.type === "appointment"
+                              ? "Termin"
+                              : "Eintrag"}
                           </span>
                           <span className="flex-1 text-center">
                             {entry.time}

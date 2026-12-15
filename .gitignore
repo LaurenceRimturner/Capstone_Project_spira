@@ -49,3 +49,6 @@ Thumbs.db
 .scannerwork/
 .sonar/
 .sonarlint/
+
+# Learning notes
+LEARN.md

@@ -53,6 +53,9 @@ export type AddEntryButtonProps = {
   day?: string;
   onSaved: () => void;
 };
+export type EditButtonProps = {
+  onEdit: () => void;
+};
 export type DeleteEntryButtonProps = {
   onDelete: () => void;
 };

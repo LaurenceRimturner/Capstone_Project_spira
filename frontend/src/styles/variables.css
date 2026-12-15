@@ -9,6 +9,7 @@
   --color-text-muted: #b4afbf;
   --color-text-subtle: #9a95a6;
   --color-accent: #9c8fff;
+  --color-appointment: #e0a458;
   --color-dim: rgba(14, 13, 18, 0.6);
   --color-success: #5fc2b4;
   --color-error: #f08a8a;
@@ -23,9 +24,9 @@
   --spacing-55: 55px;
   --spacing-89: 89px;
 
-  --radius-sm: 5px;
-  --radius-md: 13px;
-  --radius-lg: 21px;
+  --radius-sm: 1px;
+  --radius-md: 1px;
+  --radius-lg: 1px;
   --radius-full: 999px;
 
   --text-xs: 13px;

@@ -66,6 +66,21 @@ export type ThreeDotMenuProps = {
   onDelete: () => void;
 };
 
+export type FilePickerProps = {
+  onReject: (message: string) => void;
+};
+
+export type EntryCardProps = {
+  entry: Entry;
+  menuOpen: boolean;
+  editing: boolean;
+  onToggleMenu: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  onSave: EditFormProps["onSave"];
+  onCancelEdit: () => void;
+};
+
 export type EntryTypePickerProps = {
   onSelect: (type: EntryType) => void;
   onCancel: () => void;

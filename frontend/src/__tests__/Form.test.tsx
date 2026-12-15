@@ -419,6 +419,15 @@ describe("milestone", () => {
     expect(screen.queryByRole("img", { name: "Vorschau" })).not.toBeInTheDocument();
   });
 
+  test("a rejected file is removed from the file input so it can be chosen again", async () => {
+    render(<Form type="milestone" />);
+    const input = screen.getByLabelText<HTMLInputElement>("Dokumente");
+
+    await upload.upload(input, textFile);
+
+    expect(input.files).toHaveLength(0);
+  });
+
   test("saving a milestone sends no file data, time or location", async () => {
     vi.mocked(createEntry).mockResolvedValue({
       id: "1",

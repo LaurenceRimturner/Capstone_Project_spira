@@ -3,20 +3,10 @@ import useSWR from "swr";
 import { getEntries, updateEntry, deleteEntry } from "../../api";
 import { formatDay } from "../../formatDay";
 import type { AlertMessage, Entry } from "../../types";
-import EditForm from "../EditForm/EditForm";
+import EntryCard from "../EntryCard/EntryCard";
 import AddEntryButton from "../AddEntryButton/AddEntryButton";
-import ThreeDotMenu from "../ThreeDotMenu/ThreeDotMenu";
 import Notification from "../Notification/Notification";
 import FadeIn from "../../animations/FadeIn";
-import { LuTrophy } from "react-icons/lu";
-import { typeLabels } from "../../entryTypes";
-
-const cardClasses =
-  "relative ml-34 flex flex-col items-start gap-8 before:absolute before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full";
-const defaultCardClasses =
-  "rounded-sm border border-border bg-surface p-21 before:top-34 before:h-8 before:w-8 before:bg-text-muted";
-const pillCardClasses =
-  "rounded-full border border-accent bg-surface py-13 pr-55 pl-34 before:top-1/2 before:h-13 before:w-13 before:bg-accent [&>div:first-child]:top-1/2 [&>div:first-child]:right-21 [&>div:first-child]:-translate-y-1/2";
 
 export default function Overview() {
   const {
@@ -54,16 +44,15 @@ export default function Overview() {
     }
     const entry = entries?.find((e) => e.id === editingId);
     const isAppointment = entry?.type === "appointment";
-    const textIsRequired = entry?.type !== "milestone";
+    const isMilestone = entry?.type === "milestone";
     setAlert(null);
 
-    if (title.trim() === "" || (textIsRequired && text.trim() === "")) {
-      setAlert({
-        message: textIsRequired
-          ? "Bitte Titel und Text eintragen."
-          : "Bitte Titel eintragen.",
-        type: "error",
-      });
+    if (isMilestone && title.trim() === "") {
+      setAlert({ message: "Bitte Titel eintragen.", type: "error" });
+      return;
+    }
+    if (!isMilestone && (title.trim() === "" || text.trim() === "")) {
+      setAlert({ message: "Bitte Titel und Text eintragen.", type: "error" });
       return;
     }
 
@@ -95,10 +84,6 @@ export default function Overview() {
         type: "error",
       });
     }
-  }
-
-  function isPill(entry: Entry) {
-    return entry.type === "milestone" && editingId !== entry.id;
   }
 
   async function handleAdded() {
@@ -174,58 +159,19 @@ export default function Overview() {
               {newestFirst
                 .filter((e) => e.date.slice(0, 10) === day)
                 .map((entry) => (
-                  <li
+                  <EntryCard
                     key={entry.id}
-                    data-type={entry.type}
-                    className={`${cardClasses} ${isPill(entry) ? pillCardClasses : defaultCardClasses}`}
-                  >
-                    <ThreeDotMenu
-                      open={openMenuId === entry.id}
-                      onToggle={() =>
-                        setOpenMenuId(openMenuId === entry.id ? null : entry.id)
-                      }
-                      onEdit={() => startEdit(entry)}
-                      onDelete={() => handleDelete(entry.id)}
-                    />
-                    {editingId === entry.id ? (
-                      <EditForm
-                        entry={entry}
-                        onSave={handleSave}
-                        onCancel={() => setEditingId(null)}
-                      />
-                    ) : isPill(entry) ? (
-                      <div className="flex w-full items-center gap-13">
-                        <LuTrophy
-                          aria-hidden="true"
-                          size={28}
-                          className="shrink-0 text-accent"
-                        />
-                        <span className="shrink-0 text-xs text-text-subtle">
-                          {typeLabels.milestone}
-                        </span>
-                        <h4 className="min-w-0 truncate">{entry.title}</h4>
-                        {entry.text && (
-                          <p className="min-w-0 truncate text-text-muted">
-                            {entry.text}
-                          </p>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="flex w-full items-start gap-13">
-                        <div className="flex min-w-0 flex-1 flex-col items-start gap-8">
-                          <div className="flex w-full pr-55 text-xs text-text-subtle">
-                            {typeLabels[entry.type ?? "entry"]}
-                            <span className="flex-1 text-center">
-                              {entry.time}
-                              {entry.location && ` · ${entry.location}`}
-                            </span>
-                          </div>
-                          <h4 className="pr-55">{entry.title}</h4>
-                          {entry.text && <p>{entry.text.slice(0, 100)}</p>}
-                        </div>
-                      </div>
-                    )}
-                  </li>
+                    entry={entry}
+                    menuOpen={openMenuId === entry.id}
+                    editing={editingId === entry.id}
+                    onToggleMenu={() =>
+                      setOpenMenuId(openMenuId === entry.id ? null : entry.id)
+                    }
+                    onEdit={() => startEdit(entry)}
+                    onDelete={() => handleDelete(entry.id)}
+                    onSave={handleSave}
+                    onCancelEdit={() => setEditingId(null)}
+                  />
                 ))}
             </ul>
             <div className="ml-34">

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { createEntry } from "../../api";
 import Notification from "../Notification/Notification";
-import { LuFile, LuUpload } from "react-icons/lu";
+import FilePicker from "../FilePicker/FilePicker";
 import type { AlertMessage, FormProps } from "../../types";
 
 const today = () => new Date().toLocaleDateString("en-CA");
@@ -19,9 +19,7 @@ export default function Form({
   const [text, setText] = useState("");
   const [time, setTime] = useState(now());
   const [location, setLocation] = useState("");
-  const [upload, setUpload] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
+  const [fileKey, setFileKey] = useState(0);
   const [alert, setAlert] = useState<AlertMessage | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -31,34 +29,26 @@ export default function Form({
     return () => clearTimeout(timer);
   }, [alert]);
 
-  useEffect(() => {
-    if (!previewUrl) return;
-    return () => URL.revokeObjectURL(previewUrl);
-  }, [previewUrl]);
-
   function resetForm() {
     setDate(defaultDate ?? today());
     setTitle("");
     setText("");
     setTime(now());
     setLocation("");
-    setUpload(null);
-    setPreviewUrl(null);
-    if (fileInput.current) fileInput.current.value = "";
+    setFileKey((key) => key + 1);
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setAlert(null);
 
-    const textIsRequired = type !== "milestone";
-    if (title.trim() === "" || (textIsRequired && text.trim() === "")) {
-      setAlert({
-        message: textIsRequired
-          ? "Bitte Titel und Text eintragen."
-          : "Bitte Titel eintragen.",
-        type: "error",
-      });
+    const isMilestone = type === "milestone";
+    if (isMilestone && title.trim() === "") {
+      setAlert({ message: "Bitte Titel eintragen.", type: "error" });
+      return;
+    }
+    if (!isMilestone && (title.trim() === "" || text.trim() === "")) {
+      setAlert({ message: "Bitte Titel und Text eintragen.", type: "error" });
       return;
     }
     if (type === "appointment" && time.trim() === "") {
@@ -94,26 +84,6 @@ export default function Form({
     resetForm();
     setAlert(null);
     onCancel?.();
-  }
-
-  function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0] ?? null;
-    const allowed =
-      file?.type.startsWith("image/") || file?.type === "application/pdf";
-
-    if (file && !allowed) {
-      setAlert({
-        message: "Nur Bilder oder PDF-Dateien sind erlaubt.",
-        type: "error",
-      });
-      setUpload(null);
-      setPreviewUrl(null);
-      return;
-    }
-    setUpload(file);
-    setPreviewUrl(
-      file?.type.startsWith("image/") ? URL.createObjectURL(file) : null,
-    );
   }
 
   return (
@@ -185,45 +155,10 @@ export default function Form({
         onChange={(e) => setText(e.target.value)}
       />
       {type === "milestone" && (
-        <>
-          <label
-            htmlFor="milestone"
-            data-optional
-            className="text-xs text-text-muted"
-          >
-            Dokumente
-          </label>
-
-          <div className="basis-full">
-            <input
-              id="milestone"
-              type="file"
-              ref={fileInput}
-              className="peer sr-only min-h-0"
-              onChange={handleFileChange}
-            />
-            <label
-              htmlFor="milestone"
-              className="flex min-h-34 cursor-pointer items-center gap-10 rounded-sm border border-border bg-surface px-13 py-8 text-text-muted hover:bg-border peer-focus-visible:outline peer-focus-visible:outline-accent"
-            >
-              {previewUrl && (
-                <img
-                  src={previewUrl}
-                  alt="Vorschau"
-                  className="h-34 w-34 rounded-sm object-cover"
-                />
-              )}
-              {upload ? (
-                <LuFile aria-hidden="true" />
-              ) : (
-                <LuUpload aria-hidden="true" />
-              )}
-              <span>
-                {upload ? upload.name : "Datei auswählen (Bild oder PDF)"}
-              </span>
-            </label>
-          </div>
-        </>
+        <FilePicker
+          key={fileKey}
+          onReject={(message) => setAlert({ message, type: "error" })}
+        />
       )}
 
       <button disabled={isSaving} type="submit">

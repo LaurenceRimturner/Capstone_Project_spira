@@ -10,7 +10,7 @@ export default function ThreeDotMenu({
   onDelete,
 }: ThreeDotMenuProps) {
   return (
-    <div className="absolute top-3 right-5 flex items-center rounded-sm bg-surface">
+    <div className="absolute top-3 right-5 flex items-center rounded-sm">
       <FadeSlide show={open} className="flex">
         <EditButton onEdit={onEdit} />
         <DeleteButton onDelete={onDelete} />

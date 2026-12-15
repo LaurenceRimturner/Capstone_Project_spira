@@ -8,6 +8,7 @@ import AddEntryButton from "../AddEntryButton/AddEntryButton";
 import ThreeDotMenu from "../ThreeDotMenu/ThreeDotMenu";
 import Notification from "../Notification/Notification";
 import FadeIn from "../../animations/FadeIn";
+import { typeLabels } from "../../entryTypes";
 
 export default function Overview() {
   const {
@@ -177,11 +178,7 @@ export default function Overview() {
                     ) : (
                       <>
                         <div className="flex w-full pr-55 text-xs text-text-subtle">
-                          <span>
-                            {entry.type === "appointment"
-                              ? "Termin"
-                              : "Eintrag"}
-                          </span>
+                          {typeLabels[entry.type ?? "entry"]}
                           <span className="flex-1 text-center">
                             {entry.time}
                             {entry.location && ` · ${entry.location}`}

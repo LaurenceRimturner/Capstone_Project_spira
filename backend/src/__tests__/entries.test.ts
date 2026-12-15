@@ -657,3 +657,80 @@ test("PUT ignores a location longer than 100 characters for an entry", async () 
   const stored = await entryModel.findById(entryOfA.id);
   expect(stored?.location).toBeUndefined();
 });
+
+test("POST stores a milestone with title and text", async () => {
+  signInAs("user-a");
+
+  const response = await request(app).post("/api/entries").send({
+    type: "milestone",
+    title: "Invented milestone",
+    text: "Invented text",
+    date: "2026-01-15",
+  });
+
+  expect(response.status).toBe(201);
+  expect(response.body.type).toBe("milestone");
+  expect(response.body.title).toBe("Invented milestone");
+  const stored = await entryModel.find({ owner: "user-a" });
+  expect(stored).toHaveLength(1);
+  expect(stored[0].type).toBe("milestone");
+});
+
+test.each([
+  ["missing title", { text: "X" }],
+  ["missing text", { title: "T" }],
+  ["empty title", { title: "  ", text: "X" }],
+])("POST returns 400 and stores nothing for a milestone with %s", async (_name, body) => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ type: "milestone", ...body });
+
+  expect(response.status).toBe(400);
+  expect(await entryModel.countDocuments()).toBe(0);
+});
+
+test("POST stores no file data, time or location for a milestone", async () => {
+  signInAs("user-a");
+
+  const response = await request(app).post("/api/entries").send({
+    type: "milestone",
+    title: "Invented milestone",
+    text: "Invented text",
+    file: "data:image/png;base64,AAAA",
+    upload: "data:application/pdf;base64,AAAA",
+    time: "10:00",
+    location: "Invented place",
+  });
+
+  expect(response.status).toBe(201);
+  expect(JSON.stringify(response.body)).not.toContain("base64");
+  expect(response.body.time).toBeUndefined();
+  expect(response.body.location).toBeUndefined();
+  const stored = await entryModel.collection.findOne({ owner: "user-a" });
+  expect(stored).not.toHaveProperty("file");
+  expect(stored).not.toHaveProperty("upload");
+  expect(stored).not.toHaveProperty("time");
+  expect(stored).not.toHaveProperty("location");
+});
+
+test("PUT keeps the type of a milestone and updates title and text", async () => {
+  const milestone = await entryModel.create({
+    owner: "user-a",
+    type: "milestone",
+    title: "Invented milestone",
+    text: "Invented text",
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${milestone.id}`)
+    .send({ title: "Invented new title", text: "Invented new text" });
+
+  expect(response.status).toBe(200);
+  expect(response.body.type).toBe("milestone");
+  const stored = await entryModel.findById(milestone.id);
+  expect(stored?.title).toBe("Invented new title");
+  expect(stored?.text).toBe("Invented new text");
+});

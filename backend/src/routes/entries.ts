@@ -59,7 +59,7 @@ function isValidEntry(
     date === undefined ||
     (typeof date === "string" && !Number.isNaN(new Date(date).getTime()));
 
-  const types = ["entry", "appointment"];
+  const types = ["entry", "appointment", "milestone"];
   const typeIsValid =
     type === undefined || (typeof type === "string" && types.includes(type));
 

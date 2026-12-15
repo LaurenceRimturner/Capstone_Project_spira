@@ -8,7 +8,11 @@ export const entrySchema = new Schema<EntryDoc>(
     title: { type: String, required: true, trim: true, maxlength: 100 },
     text: { type: String, required: true, maxlength: 5000, trim: true },
     date: { type: Date, default: Date.now },
-    type: { type: String, enum: ["entry", "appointment"], default: "entry" },
+    type: {
+      type: String,
+      enum: ["entry", "appointment", "milestone"],
+      default: "entry",
+    },
     time: { type: String },
     location: { type: String, trim: true, maxlength: 100 },
   },

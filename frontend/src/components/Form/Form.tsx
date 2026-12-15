@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { createEntry } from "../../api";
 import Notification from "../Notification/Notification";
+import { LuFile, LuImage } from "react-icons/lu";
 import type { AlertMessage, FormProps } from "../../types";
 
 const today = () => new Date().toLocaleDateString("en-CA");
@@ -18,6 +19,9 @@ export default function Form({
   const [text, setText] = useState("");
   const [time, setTime] = useState(now());
   const [location, setLocation] = useState("");
+  const [upload, setUpload] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const [alert, setAlert] = useState<AlertMessage | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -27,12 +31,20 @@ export default function Form({
     return () => clearTimeout(timer);
   }, [alert]);
 
+  useEffect(() => {
+    if (!previewUrl) return;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
   function resetForm() {
     setDate(defaultDate ?? today());
     setTitle("");
     setText("");
     setTime(now());
     setLocation("");
+    setUpload(null);
+    setPreviewUrl(null);
+    if (fileInput.current) fileInput.current.value = "";
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -52,9 +64,12 @@ export default function Form({
       setIsSaving(true);
       if (type === "appointment") {
         await createEntry({ date, title, text, type, time, location });
+      } else if (type === "milestone") {
+        await createEntry({ date, title, text, type });
       } else {
         await createEntry({ date, title, text });
       }
+
       resetForm();
       setAlert({ message: "Eintrag gespeichert.", type: "success" });
       onSaved?.();
@@ -73,6 +88,24 @@ export default function Form({
     resetForm();
     setAlert(null);
     onCancel?.();
+  }
+
+  function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0] ?? null;
+    const allowed =
+      file?.type.startsWith("image/") || file?.type === "application/pdf";
+
+    if (file && !allowed) {
+      setAlert({
+        message: "Nur Bilder oder PDF-Dateien sind erlaubt.",
+        type: "error",
+      });
+      setUpload(null);
+      setPreviewUrl(null);
+      return;
+    }
+    setUpload(file);
+    setPreviewUrl(file?.type.startsWith("image/") ? URL.createObjectURL(file) : null);
   }
 
   return (
@@ -137,6 +170,35 @@ export default function Form({
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
+      {type === "milestone" && (
+        <>
+          <label htmlFor="milestone" className="text-xs text-text-muted">
+            Dokumente
+          </label>
+
+          <input
+            id="milestone"
+            type="file"
+            ref={fileInput}
+            onChange={handleFileChange}
+          />
+          {upload && previewUrl && (
+            <>
+              <img src={previewUrl} alt="Vorschau" />
+              <div className="flex items-center justify-center gap-10">
+                <LuImage />
+                <p>{upload.name}</p>
+              </div>
+            </>
+          )}
+          {upload && !previewUrl && (
+            <div className="flex items-center justify-center gap-10">
+              <LuFile />
+              <p>{upload.name}</p>
+            </div>
+          )}
+        </>
+      )}
 
       <button disabled={isSaving} type="submit">
         Speichern

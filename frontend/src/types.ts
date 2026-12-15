@@ -6,7 +6,7 @@ export type CreateEntryInput = {
   time?: string;
   location?: string;
 };
-export type EntryType = "entry" | "appointment";
+export type EntryType = "entry" | "appointment" | "milestone";
 
 export type Entry = {
   id: string;

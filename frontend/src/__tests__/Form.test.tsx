@@ -322,3 +322,176 @@ describe("appointment", () => {
     expect(screen.getByLabelText("Ort")).toHaveValue("Invented place");
   });
 });
+
+describe("milestone", () => {
+  const image = new File(["invented"], "invented.png", { type: "image/png" });
+  const pdf = new File(["invented"], "invented.pdf", { type: "application/pdf" });
+  const textFile = new File(["invented"], "invented.txt", { type: "text/plain" });
+  const upload = userEvent.setup({ applyAccept: false });
+
+  beforeEach(() => {
+    URL.createObjectURL = vi.fn(() => "blob:invented");
+    URL.revokeObjectURL = vi.fn();
+  });
+
+  test("shows title, text and a file upload", () => {
+    render(<Form type="milestone" />);
+
+    expect(screen.getByLabelText("Titel")).toBeInTheDocument();
+    expect(screen.getByLabelText("Text")).toBeInTheDocument();
+    expect(screen.getByLabelText("Dokumente")).toHaveAttribute("type", "file");
+  });
+
+  test("an entry and an appointment show no file upload", () => {
+    const { rerender } = render(<Form type="entry" />);
+    expect(screen.queryByLabelText("Dokumente")).not.toBeInTheDocument();
+
+    rerender(<Form type="appointment" />);
+    expect(screen.queryByLabelText("Dokumente")).not.toBeInTheDocument();
+  });
+
+  test("a milestone shows neither time nor location", () => {
+    render(<Form type="milestone" />);
+
+    expect(screen.queryByLabelText("Zeit")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Ort")).not.toBeInTheDocument();
+  });
+
+  test("choosing an image shows a preview", async () => {
+    render(<Form type="milestone" />);
+
+    await upload.upload(screen.getByLabelText("Dokumente"), image);
+
+    expect(screen.getByRole("img", { name: "Vorschau" })).toHaveAttribute(
+      "src",
+      "blob:invented",
+    );
+  });
+
+  test("choosing a PDF shows its file name and no image preview", async () => {
+    render(<Form type="milestone" />);
+
+    await upload.upload(screen.getByLabelText("Dokumente"), pdf);
+
+    expect(screen.getByText("invented.pdf")).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Vorschau" })).not.toBeInTheDocument();
+  });
+
+  test("choosing a file that is neither an image nor a PDF shows a message and no preview", async () => {
+    render(<Form type="milestone" />);
+
+    await upload.upload(screen.getByLabelText("Dokumente"), textFile);
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Nur Bilder oder PDF-Dateien sind erlaubt.",
+    );
+    expect(screen.getByRole("alert")).toHaveAttribute("data-type", "error");
+    expect(screen.queryByText("invented.txt")).not.toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Vorschau" })).not.toBeInTheDocument();
+  });
+
+  test("saving a milestone sends no file data, time or location", async () => {
+    vi.mocked(createEntry).mockResolvedValue({
+      id: "1",
+      title: "Invented title",
+      text: "Invented text",
+      date: "2026-01-15",
+      type: "milestone",
+    });
+    render(<Form type="milestone" defaultDate="2026-01-15" />);
+
+    await fillIn("Invented title", "Invented text");
+    await upload.upload(screen.getByLabelText("Dokumente"), image);
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(createEntry).toHaveBeenCalledWith({
+      type: "milestone",
+      date: "2026-01-15",
+      title: "Invented title",
+      text: "Invented text",
+    });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag gespeichert.");
+  });
+
+  test("saving a milestone without a file works", async () => {
+    vi.mocked(createEntry).mockResolvedValue({
+      id: "1",
+      title: "Invented title",
+      text: "Invented text",
+      date: "2026-01-15",
+      type: "milestone",
+    });
+    render(<Form type="milestone" />);
+
+    await fillIn("Invented title", "Invented text");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(createEntry).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "milestone" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveAttribute("data-type", "success");
+  });
+
+  test("after saving the chosen file and its preview are gone", async () => {
+    vi.mocked(createEntry).mockResolvedValue({
+      id: "1",
+      title: "Invented title",
+      text: "Invented text",
+      date: "2026-01-15",
+      type: "milestone",
+    });
+    render(<Form type="milestone" />);
+
+    await fillIn("Invented title", "Invented text");
+    await upload.upload(screen.getByLabelText("Dokumente"), image);
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    await screen.findByRole("alert");
+    expect(screen.queryByRole("img", { name: "Vorschau" })).not.toBeInTheDocument();
+    expect(screen.queryByText("invented.png")).not.toBeInTheDocument();
+    expect(screen.getByLabelText<HTMLInputElement>("Dokumente").files).toHaveLength(0);
+  });
+
+  test("Abbrechen removes the chosen file and its preview", async () => {
+    render(<Form type="milestone" />);
+
+    await upload.upload(screen.getByLabelText("Dokumente"), image);
+    await userEvent.click(screen.getByRole("button", { name: "Abbrechen" }));
+
+    expect(screen.queryByRole("img", { name: "Vorschau" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText<HTMLInputElement>("Dokumente").files).toHaveLength(0);
+  });
+
+  test("the preview address is created once per file, not on every change", async () => {
+    render(<Form type="milestone" />);
+
+    await upload.upload(screen.getByLabelText("Dokumente"), image);
+    await userEvent.type(screen.getByLabelText("Titel"), "abc");
+
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+  });
+
+  test("the preview address is released when the file changes and when the form closes", async () => {
+    const { unmount } = render(<Form type="milestone" />);
+
+    await upload.upload(screen.getByLabelText("Dokumente"), image);
+    await upload.upload(screen.getByLabelText("Dokumente"), pdf);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:invented");
+
+    vi.mocked(URL.revokeObjectURL).mockClear();
+    await upload.upload(screen.getByLabelText("Dokumente"), image);
+    unmount();
+
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:invented");
+  });
+
+  test("saving without title or text stores nothing and shows a message", async () => {
+    render(<Form type="milestone" />);
+
+    await upload.upload(screen.getByLabelText("Dokumente"), image);
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(createEntry).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Titel und Text eintragen.");
+  });
+});

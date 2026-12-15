@@ -8,6 +8,7 @@ import AddEntryButton from "../AddEntryButton/AddEntryButton";
 import ThreeDotMenu from "../ThreeDotMenu/ThreeDotMenu";
 import Notification from "../Notification/Notification";
 import FadeIn from "../../animations/FadeIn";
+import { LuTrophy } from "react-icons/lu";
 import { typeLabels } from "../../entryTypes";
 
 export default function Overview() {
@@ -46,10 +47,16 @@ export default function Overview() {
     }
     const entry = entries?.find((e) => e.id === editingId);
     const isAppointment = entry?.type === "appointment";
+    const textIsRequired = entry?.type !== "milestone";
     setAlert(null);
 
-    if (title.trim() === "" || text.trim() === "") {
-      setAlert({ message: "Bitte Titel und Text eintragen.", type: "error" });
+    if (title.trim() === "" || (textIsRequired && text.trim() === "")) {
+      setAlert({
+        message: textIsRequired
+          ? "Bitte Titel und Text eintragen."
+          : "Bitte Titel eintragen.",
+        type: "error",
+      });
       return;
     }
 
@@ -159,7 +166,7 @@ export default function Overview() {
                   <li
                     key={entry.id}
                     data-type={entry.type}
-                    className="relative ml-34 flex flex-col items-start gap-8 rounded-sm border border-border bg-surface p-21 before:absolute before:top-34 before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted"
+                    className="relative ml-34 flex flex-col items-start gap-8 rounded-sm border border-border bg-surface p-21 before:absolute before:top-34 before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted data-[type=milestone]:before:h-13 data-[type=milestone]:before:w-13 data-[type=milestone]:before:bg-milestone"
                   >
                     <ThreeDotMenu
                       open={openMenuId === entry.id}
@@ -176,17 +183,32 @@ export default function Overview() {
                         onCancel={() => setEditingId(null)}
                       />
                     ) : (
-                      <>
-                        <div className="flex w-full pr-55 text-xs text-text-subtle">
-                          {typeLabels[entry.type ?? "entry"]}
-                          <span className="flex-1 text-center">
-                            {entry.time}
-                            {entry.location && ` · ${entry.location}`}
+                      <div className="flex w-full items-start gap-13">
+                        {entry.type === "milestone" && (
+                          <span className="flex h-55 w-55 shrink-0 items-center justify-center rounded-sm bg-milestone text-bg">
+                            <LuTrophy aria-hidden="true" size={26} />
                           </span>
+                        )}
+                        <div className="flex min-w-0 flex-1 flex-col items-start gap-8">
+                          <div className="flex w-full pr-55 text-xs text-text-subtle">
+                            {typeLabels[entry.type ?? "entry"]}
+                            <span className="flex-1 text-center">
+                              {entry.time}
+                              {entry.location && ` · ${entry.location}`}
+                            </span>
+                          </div>
+                          <h4
+                            className={
+                              entry.type === "milestone"
+                                ? "pr-55 font-serif text-lg"
+                                : "pr-55"
+                            }
+                          >
+                            {entry.title}
+                          </h4>
+                          {entry.text && <p>{entry.text.slice(0, 100)}</p>}
                         </div>
-                        <h4 className="pr-55">{entry.title}</h4>
-                        <p>{entry.text.slice(0, 100)}</p>
-                      </>
+                      </div>
                     )}
                   </li>
                 ))}

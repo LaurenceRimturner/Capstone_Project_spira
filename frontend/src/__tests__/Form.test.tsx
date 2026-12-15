@@ -514,13 +514,48 @@ describe("milestone", () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:invented");
   });
 
-  test("saving without title or text stores nothing and shows a message", async () => {
+  test("saving without a title stores nothing and shows a message", async () => {
     render(<Form type="milestone" />);
 
+    await fillIn("", "Invented text");
     await upload.upload(screen.getByLabelText("Dokumente"), image);
     await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
     expect(createEntry).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Titel eintragen.");
+  });
+
+  test("saving with a title but without a text works", async () => {
+    vi.mocked(createEntry).mockResolvedValue({
+      id: "1",
+      title: "Invented title",
+      text: "",
+      date: "2026-01-15",
+      type: "milestone",
+    });
+    render(<Form type="milestone" defaultDate="2026-01-15" />);
+
+    await fillIn("Invented title", "");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(createEntry).toHaveBeenCalledWith({
+      type: "milestone",
+      date: "2026-01-15",
+      title: "Invented title",
+      text: "",
+    });
+    expect(await screen.findByRole("alert")).toHaveAttribute("data-type", "success");
+  });
+
+  test("an entry and an appointment still need a text", async () => {
+    const { rerender } = render(<Form type="entry" />);
+    await fillIn("Invented title", "");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Bitte Titel und Text eintragen.");
+
+    rerender(<Form type="appointment" />);
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Titel und Text eintragen.");
+    expect(createEntry).not.toHaveBeenCalled();
   });
 });

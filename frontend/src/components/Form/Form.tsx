@@ -51,8 +51,14 @@ export default function Form({
     e.preventDefault();
     setAlert(null);
 
-    if (title.trim() === "" || text.trim() === "") {
-      setAlert({ message: "Bitte Titel und Text eintragen.", type: "error" });
+    const textIsRequired = type !== "milestone";
+    if (title.trim() === "" || (textIsRequired && text.trim() === "")) {
+      setAlert({
+        message: textIsRequired
+          ? "Bitte Titel und Text eintragen."
+          : "Bitte Titel eintragen.",
+        type: "error",
+      });
       return;
     }
     if (type === "appointment" && time.trim() === "") {

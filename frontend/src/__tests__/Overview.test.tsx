@@ -893,3 +893,47 @@ test("saving a milestone closes the form, shows the alert and the milestone desi
   const row = (await screen.findByText("Invented milestone")).closest("li")!;
   expect(row).toHaveAttribute("data-type", "milestone");
 });
+
+async function openEditOfMilestone() {
+  vi.mocked(getEntries).mockResolvedValue([inventedMilestone]);
+  renderOverview();
+  await userEvent.click(await screen.findByRole("button", { name: "⋯" }));
+  await userEvent.click(screen.getByRole("button", { name: "Bearbeiten" }));
+}
+
+test("a milestone without a text is shown without a text paragraph", async () => {
+  vi.mocked(getEntries).mockResolvedValue([{ ...inventedMilestone, text: "" }]);
+  renderOverview();
+
+  const row = (await screen.findByText("Invented milestone")).closest("li")!;
+
+  expect(within(row).queryByText("Invented text")).not.toBeInTheDocument();
+  expect(row.querySelector("p")).toBeNull();
+});
+
+test("saving a milestone with an empty text works", async () => {
+  await openEditOfMilestone();
+  vi.mocked(updateEntry).mockResolvedValue({ ...inventedMilestone, text: "" });
+  vi.mocked(getEntries).mockResolvedValue([{ ...inventedMilestone, text: "" }]);
+
+  await userEvent.clear(screen.getByLabelText("Text"));
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(updateEntry).toHaveBeenCalledWith(
+    "1",
+    "Invented milestone",
+    "",
+    "2026-03-01",
+  );
+  expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag aktualisiert.");
+});
+
+test("saving a milestone with an empty title shows a message and changes nothing", async () => {
+  await openEditOfMilestone();
+
+  await userEvent.clear(screen.getByLabelText("Titel"));
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(updateEntry).not.toHaveBeenCalled();
+  expect(screen.getByRole("alert")).toHaveTextContent("Bitte Titel eintragen.");
+});

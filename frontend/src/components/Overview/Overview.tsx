@@ -177,7 +177,9 @@ export default function Overview() {
                       <>
                         <div className="flex w-full pr-55 text-xs text-text-subtle">
                           <span>
-                            {entry.type === "appointment" ? "Termin" : "Eintrag"}
+                            {entry.type === "appointment"
+                              ? "Termin"
+                              : "Eintrag"}
                           </span>
                           <span className="flex-1 text-center">
                             {entry.time}

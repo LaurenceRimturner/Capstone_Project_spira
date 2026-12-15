@@ -141,10 +141,8 @@ export default function Overview() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-13">
-        <h2>Zeitstrahl</h2>
-        <AddEntryButton onSaved={handleAdded} />
-      </div>
+      <h2>Zeitstrahl</h2>
+      <AddEntryButton onSaved={handleAdded} />
       {notification}
       <FadeIn
         selector="li"

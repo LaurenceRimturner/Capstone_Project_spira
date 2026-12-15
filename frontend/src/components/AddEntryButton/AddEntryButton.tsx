@@ -38,14 +38,9 @@ export default function AddEntryButton({ day, onSaved }: AddEntryButtonProps) {
       type="button"
       aria-label="Eintrag hinzufügen"
       onClick={() => setGridOpen(true)}
-      className={
-        day
-          ? "mx-auto flex h-34 w-34 items-center justify-center rounded-full border-border bg-transparent p-0 text-text-subtle hover:bg-transparent hover:text-text"
-          : "flex min-h-44 items-center gap-8 border-dashed border-border-strong bg-transparent px-21 text-sm text-text-muted hover:border-text-subtle hover:bg-transparent hover:text-text"
-      }
+      className="mx-auto flex h-34 w-34 items-center justify-center rounded-full border-border bg-transparent p-0 text-text-subtle hover:bg-transparent hover:text-text"
     >
-      <LuPlus aria-hidden="true" size={day ? 24 : 16} />
-      {!day && "Eintrag"}
+      <LuPlus aria-hidden="true" size={24} />
     </button>
   );
 }

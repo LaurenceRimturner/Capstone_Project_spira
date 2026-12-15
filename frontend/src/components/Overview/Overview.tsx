@@ -11,6 +11,13 @@ import FadeIn from "../../animations/FadeIn";
 import { LuTrophy } from "react-icons/lu";
 import { typeLabels } from "../../entryTypes";
 
+const cardClasses =
+  "relative ml-34 flex flex-col items-start gap-8 before:absolute before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full";
+const defaultCardClasses =
+  "rounded-sm border border-border bg-surface p-21 before:top-34 before:h-8 before:w-8 before:bg-text-muted";
+const pillCardClasses =
+  "rounded-full border border-accent bg-surface py-13 pr-55 pl-34 before:top-1/2 before:h-13 before:w-13 before:bg-accent [&>div:first-child]:top-1/2 [&>div:first-child]:right-21 [&>div:first-child]:-translate-y-1/2";
+
 export default function Overview() {
   const {
     data: entries,
@@ -90,6 +97,10 @@ export default function Overview() {
     }
   }
 
+  function isPill(entry: Entry) {
+    return entry.type === "milestone" && editingId !== entry.id;
+  }
+
   async function handleAdded() {
     await mutate();
     setAlert({ message: "Eintrag gespeichert.", type: "success" });
@@ -159,14 +170,14 @@ export default function Overview() {
             <h3 className="relative ml-34 font-serif text-lg font-normal before:absolute before:top-1/2 before:left-[calc(var(--spacing-13)-var(--spacing-34)+0.5px)] before:h-21 before:w-21 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text">
               {formatDay(day)}
             </h3>
-            <ul className="m-0 flex list-none flex-col gap-13 p-0">
+            <ul className="m-0 flex list-none flex-col gap-30 p-0">
               {newestFirst
                 .filter((e) => e.date.slice(0, 10) === day)
                 .map((entry) => (
                   <li
                     key={entry.id}
                     data-type={entry.type}
-                    className="relative ml-34 flex flex-col items-start gap-8 rounded-sm border border-border bg-surface p-21 before:absolute before:top-34 before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted data-[type=milestone]:before:h-13 data-[type=milestone]:before:w-13 data-[type=milestone]:before:bg-milestone"
+                    className={`${cardClasses} ${isPill(entry) ? pillCardClasses : defaultCardClasses}`}
                   >
                     <ThreeDotMenu
                       open={openMenuId === entry.id}
@@ -182,13 +193,25 @@ export default function Overview() {
                         onSave={handleSave}
                         onCancel={() => setEditingId(null)}
                       />
+                    ) : isPill(entry) ? (
+                      <div className="flex w-full items-center gap-13">
+                        <LuTrophy
+                          aria-hidden="true"
+                          size={28}
+                          className="shrink-0 text-accent"
+                        />
+                        <span className="shrink-0 text-xs text-text-subtle">
+                          {typeLabels.milestone}
+                        </span>
+                        <h4 className="min-w-0 truncate">{entry.title}</h4>
+                        {entry.text && (
+                          <p className="min-w-0 truncate text-text-muted">
+                            {entry.text}
+                          </p>
+                        )}
+                      </div>
                     ) : (
                       <div className="flex w-full items-start gap-13">
-                        {entry.type === "milestone" && (
-                          <span className="flex h-55 w-55 shrink-0 items-center justify-center rounded-sm bg-milestone text-bg">
-                            <LuTrophy aria-hidden="true" size={26} />
-                          </span>
-                        )}
                         <div className="flex min-w-0 flex-1 flex-col items-start gap-8">
                           <div className="flex w-full pr-55 text-xs text-text-subtle">
                             {typeLabels[entry.type ?? "entry"]}
@@ -197,15 +220,7 @@ export default function Overview() {
                               {entry.location && ` · ${entry.location}`}
                             </span>
                           </div>
-                          <h4
-                            className={
-                              entry.type === "milestone"
-                                ? "pr-55 font-serif text-lg"
-                                : "pr-55"
-                            }
-                          >
-                            {entry.title}
-                          </h4>
+                          <h4 className="pr-55">{entry.title}</h4>
                           {entry.text && <p>{entry.text.slice(0, 100)}</p>}
                         </div>
                       </div>

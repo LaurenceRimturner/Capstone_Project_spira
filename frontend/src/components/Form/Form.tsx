@@ -19,7 +19,7 @@ export default function Form({
   const [text, setText] = useState("");
   const [time, setTime] = useState(now());
   const [location, setLocation] = useState("");
-  const [fileKey, setFileKey] = useState(0);
+  const [file, setFile] = useState<File | null>(null);
   const [alert, setAlert] = useState<AlertMessage | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -35,7 +35,7 @@ export default function Form({
     setText("");
     setTime(now());
     setLocation("");
-    setFileKey((key) => key + 1);
+    setFile(null);
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -156,7 +156,8 @@ export default function Form({
       />
       {type === "milestone" && (
         <FilePicker
-          key={fileKey}
+          file={file}
+          onChange={setFile}
           onReject={(message) => setAlert({ message, type: "error" })}
         />
       )}

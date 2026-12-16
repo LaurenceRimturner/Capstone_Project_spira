@@ -67,6 +67,8 @@ export type ThreeDotMenuProps = {
 };
 
 export type FilePickerProps = {
+  file: File | null;
+  onChange: (file: File | null) => void;
   onReject: (message: string) => void;
 };
 

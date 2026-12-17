@@ -8,7 +8,12 @@ export default function ThreeDotMenu({
   onToggle,
   onEdit,
   onDelete,
+  isMood,
 }: ThreeDotMenuProps) {
+  const color = isMood
+    ? "text-bg hover:text-bg"
+    : "text-text-subtle hover:text-text";
+
   return (
     <div className="absolute top-3 right-5 flex items-center rounded-sm">
       <FadeSlide show={open} className="flex">
@@ -18,7 +23,7 @@ export default function ThreeDotMenu({
       <button
         type="button"
         onClick={onToggle}
-        className="flex min-h-44 min-w-44 items-center justify-center border-0 bg-transparent px-0 text-lg leading-none text-text-subtle hover:bg-transparent hover:text-text"
+        className={`flex min-h-44 min-w-44 items-center justify-center border-0 bg-transparent px-0 text-lg leading-none hover:bg-transparent ${color}`}
       >
         ⋯
       </button>

@@ -1,9 +1,16 @@
-import { LuTrophy } from "react-icons/lu";
+import { LuCalendar, LuCloudSun, LuFileText, LuTrophy } from "react-icons/lu";
 import EditForm from "../EditForm/EditForm";
 import ThreeDotMenu from "../ThreeDotMenu/ThreeDotMenu";
 import { moods } from "../../moods";
 import { typeLabels } from "../../entryTypes";
 import type { EntryCardProps } from "../../types";
+
+const typeIcons = {
+  entry: LuFileText,
+  appointment: LuCalendar,
+  milestone: LuTrophy,
+  mood: LuCloudSun,
+};
 
 export default function EntryCard({
   entry,
@@ -15,26 +22,45 @@ export default function EntryCard({
   onSave,
   onCancelEdit,
 }: EntryCardProps) {
-  const isPill = entry.type === "milestone" && !editing;
+  const type = entry.type ?? "entry";
+  const Icon = typeIcons[type];
   const mood = moods.find((m) => m.key === entry.emotion);
-  const isMood = entry.type === "mood";
+  const isMood = type === "mood";
   const isMoodCard = isMood && !editing;
+  const isMilestoneCard = type === "milestone" && !editing;
+
+  const dot =
+    "relative ml-34 flex flex-col items-start gap-8 before:absolute before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:top-[22px] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted";
+  const card = "rounded-sm border border-border bg-surface";
+  const smallCard = "min-h-44 justify-center px-21 py-8";
+  const bigCard = "px-21 pt-13 pb-21";
+
+  let className = `${dot} ${card} ${bigCard}`;
+  if (isMilestoneCard) {
+    className = `${dot} ${card} ${smallCard}`;
+  }
+  if (isMoodCard) {
+    className = `${dot} rounded-sm border border-border text-bg ${smallCard}`;
+  }
+  if (isMood && editing) {
+    className = dot;
+  }
+
+  const label = (
+    <span
+      className={`flex items-center gap-8 text-xs ${isMoodCard ? "" : "text-text-subtle"}`}
+    >
+      <Icon aria-hidden="true" size={16} />
+      {typeLabels[type]}
+    </span>
+  );
 
   return (
     <li
       data-type={entry.type}
+      data-compact={isMoodCard || isMilestoneCard ? "" : undefined}
       style={{ backgroundColor: isMoodCard ? mood?.color : undefined }}
-      className={`relative ml-34 flex flex-col items-start gap-8 before:absolute before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full ${
-        isMoodCard ? "text-bg" : ""
-      } ${
-        isPill
-          ? "rounded-full border border-accent bg-surface py-13 pr-55 pl-34 before:top-1/2 before:h-13 before:w-13 before:bg-accent"
-          : isMoodCard
-            ? "min-h-44 justify-center rounded-sm border border-border px-21 py-8 before:top-1/2 before:h-8 before:w-8 before:bg-text-muted"
-            : isMood
-              ? "before:top-1/2 before:h-8 before:w-8 before:bg-text-muted"
-              : "rounded-sm border border-border bg-surface p-21 before:top-34 before:h-8 before:w-8 before:bg-text-muted"
-      }`}
+      className={className}
     >
       {!(editing && isMood) && (
         <ThreeDotMenu
@@ -46,31 +72,21 @@ export default function EntryCard({
       )}
       {editing ? (
         <EditForm entry={entry} onSave={onSave} onCancel={onCancelEdit} />
-      ) : isPill ? (
-        <div className="flex w-full items-center gap-13">
-          <LuTrophy
-            aria-hidden="true"
-            size={28}
-            className="shrink-0 text-accent"
-          />
-          <span className="shrink-0 text-xs text-text-subtle">
-            {typeLabels.milestone}
-          </span>
-          <h4 className="min-w-0 truncate">{entry.title}</h4>
-          {entry.text && (
-            <p className="min-w-0 truncate text-text-muted">{entry.text}</p>
-          )}
+      ) : isMilestoneCard ? (
+        <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center">
+          {label}
+          <h4 className="text-sm">{entry.title}</h4>
         </div>
       ) : isMoodCard ? (
         <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center">
-          <span className="text-xs">{typeLabels.mood}</span>
+          {label}
           <h4 className="text-sm">{mood?.label}</h4>
         </div>
       ) : (
         <>
-          <div className="flex w-full pr-55 text-xs text-text-subtle">
-            {typeLabels[entry.type ?? "entry"]}
-            <span className="flex-1 text-center">
+          <div className="flex w-full items-center pr-55">
+            {label}
+            <span className="flex-1 text-center text-xs text-text-subtle">
               {entry.time}
               {entry.location && ` · ${entry.location}`}
             </span>

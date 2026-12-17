@@ -893,7 +893,7 @@ test("GET returns the emotion of a mood", async () => {
   const mood = await entryModel.create({
     owner: "user-a",
     type: "mood",
-    emotion: "calm",
+    emotion: "neutral",
   });
   signInAs("user-a");
 
@@ -901,7 +901,7 @@ test("GET returns the emotion of a mood", async () => {
 
   expect(response.status).toBe(200);
   expect(response.body.type).toBe("mood");
-  expect(response.body.emotion).toBe("calm");
+  expect(response.body.emotion).toBe("neutral");
 });
 
 test("PUT on an entry that is not a mood ignores an emotion", async () => {

@@ -111,7 +111,7 @@ test("choosing Stimmung shows the emotions and no form", async () => {
 
   await openMoodPicker();
 
-  expect(screen.getByRole("button", { name: "Froh" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Glücklich" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Wütend" })).toBeInTheDocument();
   expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Speichern" })).not.toBeInTheDocument();
@@ -128,7 +128,7 @@ test("clicking an emotion saves it right away with the date of the day and calls
   render(<AddEntryButton day="2026-03-01" onSaved={onSaved} />);
 
   await openMoodPicker();
-  await userEvent.click(screen.getByRole("button", { name: "Froh" }));
+  await userEvent.click(screen.getByRole("button", { name: "Glücklich" }));
 
   expect(createEntry).toHaveBeenCalledWith({
     date: "2026-03-01",
@@ -136,7 +136,7 @@ test("clicking an emotion saves it right away with the date of the day and calls
     emotion: "happy",
   });
   expect(onSaved).toHaveBeenCalledTimes(1);
-  expect(screen.queryByRole("button", { name: "Froh" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Glücklich" })).not.toBeInTheDocument();
 });
 
 test("a mood without a day is saved with today's date", async () => {
@@ -149,12 +149,12 @@ test("a mood without a day is saved with today's date", async () => {
   render(<AddEntryButton onSaved={vi.fn()} />);
 
   await openMoodPicker();
-  await userEvent.click(screen.getByRole("button", { name: "Ruhig" }));
+  await userEvent.click(screen.getByRole("button", { name: "Neutral" }));
 
   expect(createEntry).toHaveBeenCalledWith({
     date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
     type: "mood",
-    emotion: "calm",
+    emotion: "neutral",
   });
 });
 
@@ -178,8 +178,8 @@ test("a second click while a mood is being saved does not save it twice", async 
   render(<AddEntryButton day="2026-03-01" onSaved={vi.fn()} />);
 
   await openMoodPicker();
-  await userEvent.click(screen.getByRole("button", { name: "Froh" }));
-  await userEvent.click(screen.getByRole("button", { name: "Froh" }));
+  await userEvent.click(screen.getByRole("button", { name: "Glücklich" }));
+  await userEvent.click(screen.getByRole("button", { name: "Glücklich" }));
 
   expect(createEntry).toHaveBeenCalledTimes(1);
 });
@@ -190,7 +190,7 @@ test("Abbrechen in the emotions closes them and stores nothing", async () => {
   await openMoodPicker();
   await userEvent.click(screen.getByRole("button", { name: "Abbrechen" }));
 
-  expect(screen.queryByRole("button", { name: "Froh" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Glücklich" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Eintrag hinzufügen" })).toBeInTheDocument();
   expect(createEntry).not.toHaveBeenCalled();
 });

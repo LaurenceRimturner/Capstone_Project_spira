@@ -67,7 +67,6 @@ export type ThreeDotMenuProps = {
   onToggle: () => void;
   onEdit: () => void;
   onDelete: () => void;
-  isMood?: boolean;
 };
 
 export type FilePickerProps = {

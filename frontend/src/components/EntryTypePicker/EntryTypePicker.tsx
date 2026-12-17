@@ -1,4 +1,10 @@
-import { LuFileText, LuCalendarClock, LuX, LuTrophy } from "react-icons/lu";
+import {
+  LuFileText,
+  LuCalendarClock,
+  LuX,
+  LuTrophy,
+  LuSmilePlus,
+} from "react-icons/lu";
 import FadeIn from "../../animations/FadeIn";
 import type { EntryTypePickerProps } from "../../types";
 
@@ -34,6 +40,14 @@ export default function EntryTypePicker({
       >
         <LuTrophy aria-hidden="true" size={16} />
         Meilenstein
+      </button>
+      <button
+        type="button"
+        className="flex min-h-55 items-center gap-8 border-dashed border-border-strong px-21 text-sm bg-transparent text-text-muted hover:border-text-subtle hover:bg-transparent hover:text-text"
+        onClick={() => onSelect("mood")}
+      >
+        <LuSmilePlus aria-hidden="true" size={16} />
+        Stimmung
       </button>
       <button
         type="button"

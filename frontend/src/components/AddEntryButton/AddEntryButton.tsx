@@ -2,13 +2,21 @@ import { useState } from "react";
 import { LuPlus } from "react-icons/lu";
 import Form from "../Form/Form";
 import EntryTypePicker from "../EntryTypePicker/EntryTypePicker";
-import type { AddEntryButtonProps, EntryType } from "../../types";
+import MoodPicker from "../MoodPicker/MoodPicker";
+import Notification from "../Notification/Notification";
+import type { AddEntryButtonProps, EntryType, AlertMessage } from "../../types";
+import { createEntry } from "../../api";
 
 export default function AddEntryButton({ day, onSaved }: AddEntryButtonProps) {
   const [gridOpen, setGridOpen] = useState(false);
   const [selectedType, setSelectedType] = useState<EntryType | null>(null);
 
+  const today = () => new Date().toLocaleDateString("en-CA");
+  const [alert, setAlert] = useState<AlertMessage | null>(null);
+  const [saving, setSaving] = useState(false);
+
   function close() {
+    setAlert(null);
     setGridOpen(false);
     setSelectedType(null);
   }
@@ -18,6 +26,30 @@ export default function AddEntryButton({ day, onSaved }: AddEntryButtonProps) {
     onSaved();
   }
 
+  async function handleMoodSelect(key: string) {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await createEntry({ date: day ?? today(), type: "mood", emotion: key });
+      handleSaved();
+    } catch {
+      setAlert({
+        message:
+          "Deine Stimmung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+        type: "error",
+      });
+      setSaving(false);
+    }
+  }
+
+  if (selectedType === "mood") {
+    return (
+      <>
+        {alert && <Notification message={alert.message} type={alert.type} />}
+        <MoodPicker onSelect={handleMoodSelect} onCancel={close} />
+      </>
+    );
+  }
   if (selectedType) {
     return (
       <Form

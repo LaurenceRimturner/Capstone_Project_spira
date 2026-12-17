@@ -888,3 +888,45 @@ test.each([
   const stored = await entryModel.findById(mood.id);
   expect(stored?.emotion).toBe("happy");
 });
+
+test("GET returns the emotion of a mood", async () => {
+  const mood = await entryModel.create({
+    owner: "user-a",
+    type: "mood",
+    emotion: "calm",
+  });
+  signInAs("user-a");
+
+  const response = await request(app).get(`/api/entries/${mood.id}`);
+
+  expect(response.status).toBe(200);
+  expect(response.body.type).toBe("mood");
+  expect(response.body.emotion).toBe("calm");
+});
+
+test("PUT on an entry that is not a mood ignores an emotion", async () => {
+  const entry = await entryModel.create({
+    owner: "user-a",
+    title: "Invented title",
+    text: "Invented text",
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${entry.id}`)
+    .send({ title: "Invented title", text: "Invented text", emotion: "happy" });
+
+  expect(response.status).toBe(200);
+  expect(response.body.emotion).toBeUndefined();
+});
+
+test("POST on an entry that is not a mood does not store an emotion", async () => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ title: "Invented title", text: "Invented text", emotion: "happy" });
+
+  expect(response.status).toBe(201);
+  expect(response.body.emotion).toBeUndefined();
+});

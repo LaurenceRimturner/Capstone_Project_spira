@@ -104,6 +104,7 @@ entriesRouter.post("/", async (request, response) => {
   }
 
   const appointmentFields = type === "appointment" ? { time, location } : {};
+  const moodFields = type === "mood" ? { emotion } : {};
 
   const newEntry = await entryModel.create({
     title,
@@ -111,8 +112,8 @@ entriesRouter.post("/", async (request, response) => {
     date,
     owner,
     type,
-    emotion,
     ...appointmentFields,
+    ...moodFields,
   });
   response.status(201).json(toEntry(newEntry));
 });

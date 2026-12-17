@@ -850,3 +850,41 @@ test.each([
   expect(response.status).toBe(400);
   expect(await entryModel.countDocuments()).toBe(0);
 });
+
+test("PUT changes the emotion of a mood", async () => {
+  const mood = await entryModel.create({
+    owner: "user-a",
+    type: "mood",
+    emotion: "happy",
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${mood.id}`)
+    .send({ emotion: "sad" });
+
+  expect(response.status).toBe(200);
+  expect(response.body.emotion).toBe("sad");
+  const stored = await entryModel.findById(mood.id);
+  expect(stored?.emotion).toBe("sad");
+});
+
+test.each([
+  ["missing emotion", {}],
+  ["unknown emotion", { emotion: "invented" }],
+])("PUT returns 400 and keeps a mood with %s", async (_name, body) => {
+  const mood = await entryModel.create({
+    owner: "user-a",
+    type: "mood",
+    emotion: "happy",
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${mood.id}`)
+    .send(body);
+
+  expect(response.status).toBe(400);
+  const stored = await entryModel.findById(mood.id);
+  expect(stored?.emotion).toBe("happy");
+});

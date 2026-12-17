@@ -119,7 +119,7 @@ entriesRouter.post("/", async (request, response) => {
 
 entriesRouter.put("/:id", async (request, response) => {
   const owner = response.locals.userId as string;
-  const { title, text, date, time, location } = request.body ?? {};
+  const { title, text, date, time, location, emotion } = request.body ?? {};
 
   if (!isValidObjectId(request.params.id)) {
     response.status(404).json({ error: "Entry not found" });
@@ -137,15 +137,7 @@ entriesRouter.put("/:id", async (request, response) => {
     return;
   }
 
-  if (!isValidEntry(
-      title,
-      text,
-      date,
-      entry.type,
-      time,
-      location,
-      entry.emotion,
-    )) {
+  if (!isValidEntry(title, text, date, entry.type, time, location, emotion)) {
     response.status(400).json({ error: "Invalid entry" });
     return;
   }
@@ -155,6 +147,9 @@ entriesRouter.put("/:id", async (request, response) => {
   if (entry.type === "appointment") {
     entry.time = time;
     entry.location = location;
+  }
+  if (entry.type === "mood") {
+    entry.emotion = emotion;
   }
   if (date !== undefined) {
     entry.date = date;

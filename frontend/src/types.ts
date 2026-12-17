@@ -47,6 +47,7 @@ export type EditFormProps = {
     text: string,
     time: string,
     location: string,
+    emotion?: string,
   ) => void;
   onCancel: () => void;
 };

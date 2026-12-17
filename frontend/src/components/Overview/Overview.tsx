@@ -38,6 +38,7 @@ export default function Overview() {
     text: string,
     time: string,
     location: string,
+    emotion?: string,
   ) {
     if (editingId === null) {
       return;
@@ -45,13 +46,18 @@ export default function Overview() {
     const entry = entries?.find((e) => e.id === editingId);
     const isAppointment = entry?.type === "appointment";
     const isMilestone = entry?.type === "milestone";
+    const isMood = entry?.type === "mood";
     setAlert(null);
 
     if (isMilestone && title.trim() === "") {
       setAlert({ message: "Bitte Titel eintragen.", type: "error" });
       return;
     }
-    if (!isMilestone && (title.trim() === "" || text.trim() === "")) {
+    if (
+      !isMilestone &&
+      !isMood &&
+      (title.trim() === "" || text.trim() === "")
+    ) {
       setAlert({ message: "Bitte Titel und Text eintragen.", type: "error" });
       return;
     }
@@ -72,7 +78,15 @@ export default function Overview() {
           location,
         );
       } else {
-        await updateEntry(editingId, title, text, date || undefined);
+        await updateEntry(
+          editingId,
+          title,
+          text,
+          date || undefined,
+          undefined,
+          undefined,
+          emotion,
+        );
       }
       setEditingId(null);
       await mutate();

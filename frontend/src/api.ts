@@ -31,11 +31,12 @@ export const updateEntry = async (
   date?: string,
   time?: string,
   location?: string,
+  emotion?: string,
 ): Promise<Entry> => {
   const res = await fetch(`/api/entries/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title, text, date, time, location }),
+    body: JSON.stringify({ title, text, date, time, location, emotion }),
   });
   if (!res.ok) {
     throw new Error("Entry could not be edited");

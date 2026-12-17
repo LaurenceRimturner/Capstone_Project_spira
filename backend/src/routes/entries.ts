@@ -2,6 +2,7 @@ import { Router } from "express";
 import { isValidObjectId } from "mongoose";
 import { requireAuth } from "../middleware/auth";
 import { entryModel, toEntry } from "../models/Entry";
+import { isValidEntry } from "../validation/entry";
 
 export const entriesRouter = Router();
 
@@ -36,62 +37,6 @@ entriesRouter.get("/:id", async (request, response) => {
 
   response.json(toEntry(entry));
 });
-
-function isValidEntry(
-  title: unknown,
-  text: unknown,
-  date: unknown,
-  type?: unknown,
-  time?: unknown,
-  location?: unknown,
-  emotion?: unknown,
-) {
-  const titleIsValid =
-    type === "mood" ||
-    (typeof title === "string" &&
-      title.trim() !== "" &&
-      title.trim().length <= 100);
-
-  const textIsOptional = type === "milestone" || type === "mood";
-  const textIsValid = textIsOptional
-    ? text === undefined ||
-      (typeof text === "string" && text.trim().length <= 5000)
-    : typeof text === "string" &&
-      text.trim() !== "" &&
-      text.trim().length <= 5000;
-
-  const dateIsValid =
-    date === undefined ||
-    (typeof date === "string" && !Number.isNaN(new Date(date).getTime()));
-
-  const types = ["entry", "appointment", "milestone", "mood"];
-  const typeIsValid =
-    type === undefined || (typeof type === "string" && types.includes(type));
-
-  const timeIsValid =
-    type !== "appointment" ||
-    (typeof time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(time));
-
-  const locationIsValid =
-    type !== "appointment" ||
-    location === undefined ||
-    (typeof location === "string" && location.trim().length <= 100);
-
-  const emotions = ["happy", "calm", "sad", "anxious", "angry"];
-  const emotionIsValid =
-    type !== "mood" ||
-    (typeof emotion === "string" && emotions.includes(emotion));
-
-  return (
-    titleIsValid &&
-    textIsValid &&
-    dateIsValid &&
-    typeIsValid &&
-    timeIsValid &&
-    locationIsValid &&
-    emotionIsValid
-  );
-}
 
 entriesRouter.post("/", async (request, response) => {
   const owner = response.locals.userId as string;

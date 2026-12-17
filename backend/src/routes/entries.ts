@@ -44,25 +44,27 @@ function isValidEntry(
   type?: unknown,
   time?: unknown,
   location?: unknown,
+  emotion?: unknown,
 ) {
   const titleIsValid =
-    typeof title === "string" &&
-    title.trim() !== "" &&
-    title.trim().length <= 100;
+    type === "mood" ||
+    (typeof title === "string" &&
+      title.trim() !== "" &&
+      title.trim().length <= 100);
 
-  const textIsValid =
-    type === "milestone"
-      ? text === undefined ||
-        (typeof text === "string" && text.trim().length <= 5000)
-      : typeof text === "string" &&
-        text.trim() !== "" &&
-        text.trim().length <= 5000;
+  const textIsOptional = type === "milestone" || type === "mood";
+  const textIsValid = textIsOptional
+    ? text === undefined ||
+      (typeof text === "string" && text.trim().length <= 5000)
+    : typeof text === "string" &&
+      text.trim() !== "" &&
+      text.trim().length <= 5000;
 
   const dateIsValid =
     date === undefined ||
     (typeof date === "string" && !Number.isNaN(new Date(date).getTime()));
 
-  const types = ["entry", "appointment", "milestone"];
+  const types = ["entry", "appointment", "milestone", "mood"];
   const typeIsValid =
     type === undefined || (typeof type === "string" && types.includes(type));
 
@@ -75,26 +77,34 @@ function isValidEntry(
     location === undefined ||
     (typeof location === "string" && location.trim().length <= 100);
 
+  const emotions = ["happy", "calm", "sad", "anxious", "angry"];
+  const emotionIsValid =
+    type !== "mood" ||
+    (typeof emotion === "string" && emotions.includes(emotion));
+
   return (
     titleIsValid &&
     textIsValid &&
     dateIsValid &&
     typeIsValid &&
     timeIsValid &&
-    locationIsValid
+    locationIsValid &&
+    emotionIsValid
   );
 }
 
 entriesRouter.post("/", async (request, response) => {
   const owner = response.locals.userId as string;
-  const { title, text, date, type, time, location } = request.body ?? {};
+  const { title, text, date, type, time, location, emotion } =
+    request.body ?? {};
 
-  if (!isValidEntry(title, text, date, type, time, location)) {
+  if (!isValidEntry(title, text, date, type, time, location, emotion)) {
     response.status(400).json({ error: "Invalid entry" });
     return;
   }
 
   const appointmentFields = type === "appointment" ? { time, location } : {};
+  const moodFields = type === "mood" ? { emotion } : {};
 
   const newEntry = await entryModel.create({
     title,
@@ -103,13 +113,14 @@ entriesRouter.post("/", async (request, response) => {
     owner,
     type,
     ...appointmentFields,
+    ...moodFields,
   });
   response.status(201).json(toEntry(newEntry));
 });
 
 entriesRouter.put("/:id", async (request, response) => {
   const owner = response.locals.userId as string;
-  const { title, text, date, time, location } = request.body ?? {};
+  const { title, text, date, time, location, emotion } = request.body ?? {};
 
   if (!isValidObjectId(request.params.id)) {
     response.status(404).json({ error: "Entry not found" });
@@ -127,7 +138,7 @@ entriesRouter.put("/:id", async (request, response) => {
     return;
   }
 
-  if (!isValidEntry(title, text, date, entry.type, time, location)) {
+  if (!isValidEntry(title, text, date, entry.type, time, location, emotion)) {
     response.status(400).json({ error: "Invalid entry" });
     return;
   }
@@ -137,6 +148,9 @@ entriesRouter.put("/:id", async (request, response) => {
   if (entry.type === "appointment") {
     entry.time = time;
     entry.location = location;
+  }
+  if (entry.type === "mood") {
+    entry.emotion = emotion;
   }
   if (date !== undefined) {
     entry.date = date;

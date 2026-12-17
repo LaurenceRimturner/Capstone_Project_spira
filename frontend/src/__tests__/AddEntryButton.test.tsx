@@ -100,3 +100,97 @@ test("saving closes the form and calls onSaved", async () => {
     expect.objectContaining({ date: "2026-03-01", title: "Invented title", text: "Invented text" }),
   );
 });
+
+async function openMoodPicker() {
+  await openGrid();
+  await userEvent.click(screen.getByRole("button", { name: "Stimmung" }));
+}
+
+test("choosing Stimmung shows the emotions and no form", async () => {
+  render(<AddEntryButton day="2026-03-01" onSaved={vi.fn()} />);
+
+  await openMoodPicker();
+
+  expect(screen.getByRole("button", { name: "Froh" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Wütend" })).toBeInTheDocument();
+  expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Speichern" })).not.toBeInTheDocument();
+});
+
+test("clicking an emotion saves it right away with the date of the day and calls onSaved", async () => {
+  const onSaved = vi.fn();
+  vi.mocked(createEntry).mockResolvedValue({
+    id: "1",
+    title: "",
+    text: "",
+    date: "2026-03-01",
+  });
+  render(<AddEntryButton day="2026-03-01" onSaved={onSaved} />);
+
+  await openMoodPicker();
+  await userEvent.click(screen.getByRole("button", { name: "Froh" }));
+
+  expect(createEntry).toHaveBeenCalledWith({
+    date: "2026-03-01",
+    type: "mood",
+    emotion: "happy",
+  });
+  expect(onSaved).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("button", { name: "Froh" })).not.toBeInTheDocument();
+});
+
+test("a mood without a day is saved with today's date", async () => {
+  vi.mocked(createEntry).mockResolvedValue({
+    id: "1",
+    title: "",
+    text: "",
+    date: "2026-03-01",
+  });
+  render(<AddEntryButton onSaved={vi.fn()} />);
+
+  await openMoodPicker();
+  await userEvent.click(screen.getByRole("button", { name: "Ruhig" }));
+
+  expect(createEntry).toHaveBeenCalledWith({
+    date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    type: "mood",
+    emotion: "calm",
+  });
+});
+
+test("a failed save of a mood shows an alert, keeps the emotions and does not call onSaved", async () => {
+  const onSaved = vi.fn();
+  vi.mocked(createEntry).mockRejectedValue(new Error("fail"));
+  render(<AddEntryButton day="2026-03-01" onSaved={onSaved} />);
+
+  await openMoodPicker();
+  await userEvent.click(screen.getByRole("button", { name: "Traurig" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Deine Stimmung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+  );
+  expect(screen.getByRole("button", { name: "Traurig" })).toBeInTheDocument();
+  expect(onSaved).not.toHaveBeenCalled();
+});
+
+test("a second click while a mood is being saved does not save it twice", async () => {
+  vi.mocked(createEntry).mockReturnValue(new Promise(() => {}));
+  render(<AddEntryButton day="2026-03-01" onSaved={vi.fn()} />);
+
+  await openMoodPicker();
+  await userEvent.click(screen.getByRole("button", { name: "Froh" }));
+  await userEvent.click(screen.getByRole("button", { name: "Froh" }));
+
+  expect(createEntry).toHaveBeenCalledTimes(1);
+});
+
+test("Abbrechen in the emotions closes them and stores nothing", async () => {
+  render(<AddEntryButton day="2026-03-01" onSaved={vi.fn()} />);
+
+  await openMoodPicker();
+  await userEvent.click(screen.getByRole("button", { name: "Abbrechen" }));
+
+  expect(screen.queryByRole("button", { name: "Froh" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Eintrag hinzufügen" })).toBeInTheDocument();
+  expect(createEntry).not.toHaveBeenCalled();
+});

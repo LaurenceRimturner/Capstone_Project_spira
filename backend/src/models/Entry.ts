@@ -5,23 +5,31 @@ import type { Entry, EntryDoc } from "../types";
 export const entrySchema = new Schema<EntryDoc>(
   {
     owner: { type: String, required: true, index: true },
-    title: { type: String, required: true, trim: true, maxlength: 100 },
+    title: {
+      type: String,
+      required: function (this: EntryDoc) {
+        return this.type !== "mood";
+      },
+      trim: true,
+      maxlength: 100,
+    },
     text: {
       type: String,
       required: function (this: EntryDoc) {
-        return this.type !== "milestone";
+        return this.type !== "milestone" && this.type !== "mood";
       },
-      maxlength: 5000,
       trim: true,
+      maxlength: 5000,
     },
     date: { type: Date, default: Date.now },
     type: {
       type: String,
-      enum: ["entry", "appointment", "milestone"],
+      enum: ["entry", "appointment", "milestone", "mood"],
       default: "entry",
     },
     time: { type: String },
     location: { type: String, trim: true, maxlength: 100 },
+    emotion: { type: String, trim: true, maxlength: 100 },
   },
   { timestamps: true },
 );
@@ -37,5 +45,6 @@ export const toEntry = (entry: HydratedDocument<EntryDoc>): Entry => {
     type: entry.type ?? "entry",
     time: entry.time,
     location: entry.location,
+    emotion: entry.emotion,
   };
 };

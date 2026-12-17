@@ -1,12 +1,13 @@
 export type CreateEntryInput = {
-  title: string;
-  text: string;
+  title?: string;
+  text?: string;
   date: string;
   type?: EntryType;
   time?: string;
   location?: string;
+  emotion?: string;
 };
-export type EntryType = "entry" | "appointment" | "milestone";
+export type EntryType = "entry" | "appointment" | "milestone" | "mood";
 
 export type Entry = {
   id: string;
@@ -16,6 +17,7 @@ export type Entry = {
   type?: EntryType;
   time?: string;
   location?: string;
+  emotion?: string;
 };
 
 export type FormProps = {
@@ -45,6 +47,7 @@ export type EditFormProps = {
     text: string,
     time: string,
     location: string,
+    emotion?: string,
   ) => void;
   onCancel: () => void;
 };
@@ -85,5 +88,10 @@ export type EntryCardProps = {
 
 export type EntryTypePickerProps = {
   onSelect: (type: EntryType) => void;
+  onCancel: () => void;
+};
+
+export type MoodPickerProps = {
+  onSelect: (key: string) => void;
   onCancel: () => void;
 };

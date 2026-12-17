@@ -1,4 +1,5 @@
 import { useState } from "react";
+import MoodPicker from "../MoodPicker/MoodPicker";
 import type { FormEvent } from "react";
 import type { EditFormProps } from "../../types";
 
@@ -14,6 +15,14 @@ export default function EditForm({ entry, onSave, onCancel }: EditFormProps) {
     onSave(date, title, text, time, location);
   }
 
+  if (entry.type === "mood") {
+    return (
+      <MoodPicker
+        onSelect={(key) => onSave(date, "", "", "", "", key)}
+        onCancel={onCancel}
+      />
+    );
+  }
   return (
     <form onSubmit={handleSubmit}>
       <h2>Eintrag bearbeiten</h2>

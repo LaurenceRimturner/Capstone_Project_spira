@@ -1,4 +1,4 @@
-export type EntryType = "entry" | "appointment" | "milestone";
+export type EntryType = "entry" | "appointment" | "milestone" | "mood";
 
 export type EntryDoc = {
   owner: string;
@@ -10,6 +10,7 @@ export type EntryDoc = {
   type: EntryType;
   time?: string;
   location?: string;
+  emotion?: string;
 };
 
 export type Entry = {
@@ -20,4 +21,5 @@ export type Entry = {
   type: EntryType;
   time?: string;
   location?: string;
+  emotion?: string;
 };

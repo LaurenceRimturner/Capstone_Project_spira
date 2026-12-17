@@ -823,3 +823,30 @@ test("PUT still requires a text for an entry", async () => {
 
   expect(response.status).toBe(400);
 });
+
+test("POST stores a mood with an emotion", async () => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ type: "mood", emotion: "happy", date: "2026-01-15" });
+
+  expect(response.status).toBe(201);
+  expect(response.body.type).toBe("mood");
+  expect(response.body.emotion).toBe("happy");
+  expect(await entryModel.countDocuments({ owner: "user-a" })).toBe(1);
+});
+
+test.each([
+  ["missing emotion", {}],
+  ["unknown emotion", { emotion: "invented" }],
+])("POST returns 400 and stores nothing for a mood with %s", async (_name, body) => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ type: "mood", ...body });
+
+  expect(response.status).toBe(400);
+  expect(await entryModel.countDocuments()).toBe(0);
+});

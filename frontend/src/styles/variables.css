@@ -13,6 +13,11 @@
   --color-dim: rgba(14, 13, 18, 0.6);
   --color-success: #5fc2b4;
   --color-error: #f08a8a;
+  --color-mood-happy: #f2c94c;
+  --color-mood-calm: #7fc4e6;
+  --color-mood-sad: #8f9be8;
+  --color-mood-anxious: #c79be0;
+  --color-mood-angry: #e87878;
 
   --spacing: 1px;
   --spacing-3: 3px;

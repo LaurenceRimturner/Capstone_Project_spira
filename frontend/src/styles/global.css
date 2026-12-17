@@ -184,16 +184,6 @@
 }
 
 @layer base {
-  li[data-type="appointment"] {
-    background-image: radial-gradient(
-      ellipse at bottom left,
-      color-mix(in srgb, var(--color-appointment) 14%, transparent),
-      transparent 65%
-    );
-  }
-}
-
-@layer base {
   #notifications {
     position: fixed;
     right: var(--spacing-13);

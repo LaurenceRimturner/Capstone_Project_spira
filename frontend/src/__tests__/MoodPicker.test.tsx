@@ -2,10 +2,19 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MoodPicker from "../components/MoodPicker/MoodPicker";
 
-test("shows the five emotions as written buttons", () => {
+test("shows the eight emotions as written buttons", () => {
   render(<MoodPicker onSelect={vi.fn()} onCancel={vi.fn()} />);
 
-  for (const label of ["Froh", "Ruhig", "Traurig", "Ängstlich", "Wütend"]) {
+  for (const label of [
+    "Euphorisch",
+    "Glücklich",
+    "Neutral",
+    "Nervös",
+    "Dysphorisch",
+    "Traurig",
+    "Erschöpft",
+    "Wütend",
+  ]) {
     expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
   }
 });
@@ -13,7 +22,7 @@ test("shows the five emotions as written buttons", () => {
 test("every emotion button has its own color", () => {
   render(<MoodPicker onSelect={vi.fn()} onCancel={vi.fn()} />);
 
-  expect(screen.getByRole("button", { name: "Froh" }).getAttribute("style")).toContain(
+  expect(screen.getByRole("button", { name: "Glücklich" }).getAttribute("style")).toContain(
     "--color-mood-happy",
   );
   expect(screen.getByRole("button", { name: "Wütend" }).getAttribute("style")).toContain(

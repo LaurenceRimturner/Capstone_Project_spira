@@ -964,7 +964,7 @@ test("a row of a mood shows the type, the emotion and its color", async () => {
 
   expect(row).toHaveAttribute("data-type", "mood");
   expect(within(row).getByText("Stimmung")).toBeInTheDocument();
-  expect(within(row).getByText("Froh")).toBeInTheDocument();
+  expect(within(row).getByText("Glücklich")).toBeInTheDocument();
   expect(row.getAttribute("style")).toContain("--color-mood-happy");
 });
 

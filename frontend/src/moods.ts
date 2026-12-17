@@ -1,7 +1,14 @@
 export const moods = [
-  { key: "happy", label: "Froh", color: "var(--color-mood-happy)" },
-  { key: "calm", label: "Ruhig", color: "var(--color-mood-calm)" },
+  { key: "euphoric", label: "Euphorisch", color: "var(--color-mood-euphoric)" },
+  { key: "happy", label: "Glücklich", color: "var(--color-mood-happy)" },
+  { key: "neutral", label: "Neutral", color: "var(--color-mood-neutral)" },
+  { key: "nervous", label: "Nervös", color: "var(--color-mood-nervous)" },
+  {
+    key: "dysphoric",
+    label: "Dysphorisch",
+    color: "var(--color-mood-dysphoric)",
+  },
   { key: "sad", label: "Traurig", color: "var(--color-mood-sad)" },
-  { key: "anxious", label: "Ängstlich", color: "var(--color-mood-anxious)" },
+  { key: "exhausted", label: "Erschöpft", color: "var(--color-mood-exhausted)" },
   { key: "angry", label: "Wütend", color: "var(--color-mood-angry)" },
 ];

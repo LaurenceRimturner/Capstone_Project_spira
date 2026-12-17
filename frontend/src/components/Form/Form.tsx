@@ -87,7 +87,10 @@ export default function Form({
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form
+      onSubmit={handleSubmit}
+      className="rounded-sm border border-border bg-surface p-21"
+    >
       <h2>Neuer Eintrag</h2>
       {alert && <Notification message={alert.message} type={alert.type} />}
 

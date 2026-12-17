@@ -946,3 +946,98 @@ test("saving a milestone with an empty title shows a message and changes nothing
   expect(updateEntry).not.toHaveBeenCalled();
   expect(screen.getByRole("alert")).toHaveTextContent("Bitte Titel eintragen.");
 });
+
+const inventedMood = {
+  id: "1",
+  type: "mood" as const,
+  title: "",
+  text: "",
+  emotion: "happy",
+  date: "2026-03-01",
+};
+
+test("a row of a mood shows the type, the emotion and its color", async () => {
+  vi.mocked(getEntries).mockResolvedValue([inventedMood]);
+  renderOverview();
+
+  const row = (await screen.findAllByRole("listitem"))[0];
+
+  expect(row).toHaveAttribute("data-type", "mood");
+  expect(within(row).getByText("Stimmung")).toBeInTheDocument();
+  expect(within(row).getByText("Froh")).toBeInTheDocument();
+  expect(row.getAttribute("style")).toContain("--color-mood-happy");
+});
+
+test("every emotion is shown in its own color", async () => {
+  vi.mocked(getEntries).mockResolvedValue([
+    inventedMood,
+    { ...inventedMood, id: "2", emotion: "angry" },
+  ]);
+  renderOverview();
+
+  const rows = await screen.findAllByRole("listitem");
+
+  expect(rows[0].getAttribute("style")).toContain("--color-mood-happy");
+  expect(rows[1].getAttribute("style")).toContain("--color-mood-angry");
+  expect(within(rows[1]).getByText("Wütend")).toBeInTheDocument();
+});
+
+test("a row that is not a mood has no mood color", async () => {
+  vi.mocked(getEntries).mockResolvedValue([inventedEntry]);
+  renderOverview();
+
+  const row = (await screen.findAllByRole("listitem"))[0];
+
+  expect(row.getAttribute("style") ?? "").not.toContain("--color-mood");
+});
+
+test("Bearbeiten on a mood shows the emotions instead of the form", async () => {
+  vi.mocked(getEntries).mockResolvedValue([inventedMood]);
+  renderOverview();
+  await userEvent.click(await screen.findByRole("button", { name: "⋯" }));
+  await userEvent.click(screen.getByRole("button", { name: "Bearbeiten" }));
+
+  expect(screen.getByRole("button", { name: "Traurig" })).toBeInTheDocument();
+  expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Text")).not.toBeInTheDocument();
+});
+
+test("choosing another emotion saves it and shows it in its color", async () => {
+  vi.mocked(getEntries).mockResolvedValue([inventedMood]);
+  vi.mocked(updateEntry).mockResolvedValue({ ...inventedMood, emotion: "sad" });
+  renderOverview();
+  await userEvent.click(await screen.findByRole("button", { name: "⋯" }));
+  await userEvent.click(screen.getByRole("button", { name: "Bearbeiten" }));
+  vi.mocked(getEntries).mockResolvedValue([{ ...inventedMood, emotion: "sad" }]);
+
+  await userEvent.click(screen.getByRole("button", { name: "Traurig" }));
+
+  expect(updateEntry).toHaveBeenCalledWith(
+    "1",
+    "",
+    "",
+    "2026-03-01",
+    undefined,
+    undefined,
+    "sad",
+  );
+  expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag aktualisiert.");
+  const row = (await screen.findAllByRole("listitem"))[0];
+  expect(within(row).getByText("Traurig")).toBeInTheDocument();
+  expect(row.getAttribute("style")).toContain("--color-mood-sad");
+});
+
+test("while a mood is edited its menu is hidden, Abbrechen shows the card again", async () => {
+  vi.mocked(getEntries).mockResolvedValue([inventedMood]);
+  renderOverview();
+  await userEvent.click(await screen.findByRole("button", { name: "⋯" }));
+  await userEvent.click(screen.getByRole("button", { name: "Bearbeiten" }));
+
+  expect(screen.queryByRole("button", { name: "⋯" })).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getAllByRole("button", { name: "Abbrechen" })[0]);
+
+  expect(updateEntry).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "⋯" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Traurig" })).not.toBeInTheDocument();
+});

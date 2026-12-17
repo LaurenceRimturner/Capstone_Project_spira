@@ -136,6 +136,9 @@ test("saving a changed value shows the new value and the alert", async () => {
     "Invented new title",
     "Invented text",
     "2026-03-01",
+    undefined,
+    undefined,
+    undefined,
   );
   expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag aktualisiert.");
   expect(await screen.findByText("Invented new title")).toBeInTheDocument();
@@ -194,6 +197,9 @@ test("saving with an empty date does not send a date", async () => {
     "1",
     "Invented title",
     "Invented text",
+    undefined,
+    undefined,
+    undefined,
     undefined,
   );
 });
@@ -924,6 +930,9 @@ test("saving a milestone with an empty text works", async () => {
     "Invented milestone",
     "",
     "2026-03-01",
+    undefined,
+    undefined,
+    undefined,
   );
   expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag aktualisiert.");
 });

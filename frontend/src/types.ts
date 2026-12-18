@@ -6,8 +6,15 @@ export type CreateEntryInput = {
   time?: string;
   location?: string;
   emotion?: string;
+  medication?: string;
+  dose?: { amount: number; unit: string };
 };
-export type EntryType = "entry" | "appointment" | "milestone" | "mood";
+export type EntryType =
+  | "entry"
+  | "appointment"
+  | "milestone"
+  | "mood"
+  | "intake";
 
 export type Entry = {
   id: string;
@@ -18,6 +25,8 @@ export type Entry = {
   time?: string;
   location?: string;
   emotion?: string;
+  medication?: string;
+  dose?: { amount: number; unit: string };
 };
 
 export type FormProps = {
@@ -48,6 +57,8 @@ export type EditFormProps = {
     time: string,
     location: string,
     emotion?: string,
+    medication?: string,
+    dose?: { amount: number; unit: string },
   ) => void;
   onCancel: () => void;
 };

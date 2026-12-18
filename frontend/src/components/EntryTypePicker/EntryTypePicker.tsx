@@ -4,6 +4,7 @@ import {
   LuX,
   LuTrophy,
   LuCloudSun,
+  LuHeartPulse,
 } from "react-icons/lu";
 import FadeIn from "../../animations/FadeIn";
 import type { EntryTypePickerProps } from "../../types";
@@ -48,6 +49,14 @@ export default function EntryTypePicker({
       >
         <LuCloudSun aria-hidden="true" size={16} />
         Stimmung
+      </button>
+      <button
+        type="button"
+        className="flex min-h-55 items-center gap-8 px-21 text-sm text-text-muted hover:text-text"
+        onClick={() => onSelect("intake")}
+      >
+        <LuHeartPulse aria-hidden="true" size={16} />
+        Einnahme
       </button>
       <button
         type="button"

@@ -5,4 +5,5 @@ export const typeLabels: Record<EntryType, string> = {
   appointment: "Termin",
   milestone: "Meilenstein",
   mood: "Stimmung",
+  intake: "Einnahme",
 };

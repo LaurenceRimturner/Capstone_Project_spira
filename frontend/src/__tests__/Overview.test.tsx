@@ -1041,3 +1041,167 @@ test("while a mood is edited its menu is hidden, Abbrechen shows the card again"
   expect(screen.getByRole("button", { name: "⋯" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Traurig" })).not.toBeInTheDocument();
 });
+
+const inventedIntake = {
+  id: "1",
+  type: "intake" as const,
+  title: "",
+  text: "",
+  date: "2026-03-01",
+  medication: "Invented medication",
+  dose: { amount: 2, unit: "mg" },
+};
+
+async function openIntakeForm() {
+  vi.mocked(getEntries).mockResolvedValue([]);
+  renderOverview();
+  await screen.findByText("Noch keine Einträge. Schreibe deinen ersten.");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Eintrag hinzufügen" }),
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Einnahme" }));
+}
+
+test("+ and Einnahme open the form with medication and dose", async () => {
+  await openIntakeForm();
+
+  expect(screen.getByLabelText("Medikament")).toBeInTheDocument();
+  expect(screen.getByLabelText("Dosis")).toBeInTheDocument();
+});
+
+test("saving an intake closes the form, shows the alert and the intake with medication and dose", async () => {
+  await openIntakeForm();
+  vi.mocked(createEntry).mockResolvedValue(inventedIntake);
+  vi.mocked(getEntries).mockResolvedValue([inventedIntake]);
+
+  await userEvent.type(screen.getByLabelText("Medikament"), "Invented medication");
+  await userEvent.type(screen.getByLabelText("Dosis"), "2");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag gespeichert.");
+  expect(screen.queryByLabelText("Medikament")).not.toBeInTheDocument();
+  const [row] = await screen.findAllByRole("listitem");
+  expect(row).toHaveTextContent("Invented medication");
+  expect(row).toHaveTextContent("2 mg");
+});
+
+test("saving an intake without medication stores nothing and keeps the form", async () => {
+  await openIntakeForm();
+
+  await userEvent.type(screen.getByLabelText("Dosis"), "2");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(createEntry).not.toHaveBeenCalled();
+  expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
+  expect(screen.getByLabelText("Medikament")).toBeInTheDocument();
+});
+
+test("a row of an intake shows its type as text, medication and dose", async () => {
+  vi.mocked(getEntries).mockResolvedValue([
+    inventedIntake,
+    { ...inventedEntry, id: "2" },
+  ]);
+  renderOverview();
+
+  const rows = await screen.findAllByRole("listitem");
+
+  expect(within(rows[0]).getByText("Einnahme")).toBeInTheDocument();
+  expect(rows[0]).toHaveTextContent("Invented medication");
+  expect(rows[0]).toHaveTextContent("2 mg");
+  expect(rows[1]).not.toHaveTextContent("Invented medication");
+});
+
+test("a row of an intake shows the dose with its unit", async () => {
+  vi.mocked(getEntries).mockResolvedValue([
+    { ...inventedIntake, dose: { amount: 3, unit: "Hub" } },
+  ]);
+  renderOverview();
+
+  const [row] = await screen.findAllByRole("listitem");
+
+  expect(row).toHaveTextContent("3 Hub");
+});
+
+async function openEditOfIntake() {
+  vi.mocked(getEntries).mockResolvedValue([inventedIntake]);
+  renderOverview();
+  await userEvent.click(await screen.findByRole("button", { name: "⋯" }));
+  await userEvent.click(screen.getByRole("button", { name: "Bearbeiten" }));
+}
+
+test("Bearbeiten on an intake shows medication, dose, unit and date but no title and text", async () => {
+  await openEditOfIntake();
+
+  expect(screen.getByLabelText("Medikament")).toHaveValue("Invented medication");
+  expect(screen.getByLabelText("Dosis")).toHaveValue(2);
+  expect(screen.getByLabelText("Einheit")).toHaveValue("mg");
+  expect(screen.getByLabelText("Datum")).toHaveValue("2026-03-01");
+  expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Text")).not.toBeInTheDocument();
+});
+
+test("saving an edited intake updates medication, dose and unit", async () => {
+  await openEditOfIntake();
+  const changed = {
+    ...inventedIntake,
+    medication: "Another invented medication",
+    dose: { amount: 1.5, unit: "ml" },
+  };
+  vi.mocked(updateEntry).mockResolvedValue(changed);
+  vi.mocked(getEntries).mockResolvedValue([changed]);
+
+  await userEvent.clear(screen.getByLabelText("Medikament"));
+  await userEvent.type(screen.getByLabelText("Medikament"), "Another invented medication");
+  await userEvent.clear(screen.getByLabelText("Dosis"));
+  await userEvent.type(screen.getByLabelText("Dosis"), "1.5");
+  await userEvent.selectOptions(screen.getByLabelText("Einheit"), "ml");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(updateEntry).toHaveBeenCalledWith(
+    "1",
+    "",
+    "",
+    "2026-03-01",
+    undefined,
+    undefined,
+    undefined,
+    "Another invented medication",
+    { amount: 1.5, unit: "ml" },
+  );
+  expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag aktualisiert.");
+  const [row] = await screen.findAllByRole("listitem");
+  expect(row).toHaveTextContent("Another invented medication");
+  expect(row).toHaveTextContent("1.5 ml");
+});
+
+test("saving an edited intake without medication shows the notification and changes nothing", async () => {
+  await openEditOfIntake();
+
+  await userEvent.clear(screen.getByLabelText("Medikament"));
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(updateEntry).not.toHaveBeenCalled();
+  expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
+});
+
+test("saving an edited intake with an empty dose shows the notification and changes nothing", async () => {
+  await openEditOfIntake();
+
+  await userEvent.clear(screen.getByLabelText("Dosis"));
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(updateEntry).not.toHaveBeenCalled();
+  expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
+});
+
+test("saving an edited intake with a dose of 0 shows the notification and changes nothing", async () => {
+  await openEditOfIntake();
+
+  await userEvent.clear(screen.getByLabelText("Dosis"));
+  await userEvent.type(screen.getByLabelText("Dosis"), "0");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(updateEntry).not.toHaveBeenCalled();
+  expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
+});
+

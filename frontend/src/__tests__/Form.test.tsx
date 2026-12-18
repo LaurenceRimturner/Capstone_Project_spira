@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Form from "../components/Form/Form";
 import { createEntry } from "../api";
@@ -512,5 +512,153 @@ describe("milestone", () => {
     await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Bitte Titel und Text eintragen.");
     expect(createEntry).not.toHaveBeenCalled();
+  });
+});
+
+describe("intake", () => {
+  const saved = {
+    id: "1",
+    title: "",
+    text: "",
+    date: "2026-01-15",
+  };
+
+  async function fillInIntake(medication: string, amount: string) {
+    if (medication) {
+      await userEvent.type(screen.getByLabelText("Medikament"), medication);
+    }
+    if (amount) {
+      await userEvent.type(screen.getByLabelText("Dosis"), amount);
+    }
+  }
+
+  test("shows medication, dose and unit but no time", () => {
+    render(<Form type="intake" />);
+
+    expect(screen.getByLabelText("Medikament")).toHaveValue("");
+    expect(screen.getByLabelText("Dosis")).toHaveAttribute("type", "number");
+    expect(screen.getByLabelText("Einheit")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Zeit")).not.toBeInTheDocument();
+  });
+
+  test("the unit offers mg, µg, ml, Hub, Tablette(n) and Pflaster", () => {
+    render(<Form type="intake" />);
+
+    const options = within(screen.getByLabelText("Einheit")).getAllByRole("option");
+
+    expect(options.map((option) => option.textContent)).toEqual([
+      "mg",
+      "µg",
+      "ml",
+      "Hub",
+      "Tablette(n)",
+      "Pflaster",
+    ]);
+  });
+
+  test("an intake shows neither title nor text", () => {
+    render(<Form type="intake" />);
+
+    expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Text")).not.toBeInTheDocument();
+  });
+
+  test("an entry shows neither medication nor dose", () => {
+    render(<Form type="entry" />);
+
+    expect(screen.queryByLabelText("Medikament")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Dosis")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Einheit")).not.toBeInTheDocument();
+  });
+
+  test("saving stores the type, medication and dose", async () => {
+    vi.mocked(createEntry).mockResolvedValue(saved);
+    render(<Form type="intake" defaultDate="2026-01-15" />);
+
+    await fillInIntake("Invented medication", "3");
+    await userEvent.selectOptions(screen.getByLabelText("Einheit"), "Hub");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(createEntry).toHaveBeenCalledWith({
+      type: "intake",
+      date: "2026-01-15",
+      medication: "Invented medication",
+      dose: { amount: 3, unit: "Hub" },
+    });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag gespeichert.");
+  });
+
+  test("the dose can have decimals", async () => {
+    vi.mocked(createEntry).mockResolvedValue(saved);
+    render(<Form type="intake" />);
+
+    await fillInIntake("Invented medication", "0.5");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(createEntry).toHaveBeenCalledWith(
+      expect.objectContaining({ dose: { amount: 0.5, unit: "mg" } }),
+    );
+  });
+
+  test("an empty medication stores nothing and shows the notification", async () => {
+    render(<Form type="intake" />);
+
+    await fillInIntake("", "2");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(createEntry).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
+  });
+
+  test("a medication with only spaces stores nothing", async () => {
+    render(<Form type="intake" />);
+
+    await fillInIntake("   ", "2");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(createEntry).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
+  });
+
+  test("an empty dose stores nothing and shows the notification", async () => {
+    render(<Form type="intake" />);
+
+    await fillInIntake("Invented medication", "");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(createEntry).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
+  });
+
+  test("a dose of 0 stores nothing and shows the message", async () => {
+    render(<Form type="intake" />);
+
+    await fillInIntake("Invented medication", "0");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(createEntry).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
+  });
+
+  test("with both fields empty one notification is shown", async () => {
+    render(<Form type="intake" />);
+
+    await fillInIntake("", "");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
+  });
+
+  test("when the server is unreachable medication and dose are kept", async () => {
+    vi.mocked(createEntry).mockRejectedValue(new Error("network"));
+    render(<Form type="intake" />);
+
+    await fillInIntake("Invented medication", "2");
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(await screen.findByRole("alert")).toHaveAttribute("data-type", "error");
+    expect(screen.getByLabelText("Medikament")).toHaveValue("Invented medication");
+    expect(screen.getByLabelText("Dosis")).toHaveValue(2);
   });
 });

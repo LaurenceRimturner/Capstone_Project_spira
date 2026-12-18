@@ -1,16 +1,15 @@
-import { LuCalendar, LuCloudSun, LuFileText, LuTrophy } from "react-icons/lu";
+import {
+  LuCalendar,
+  LuCloudSun,
+  LuFileText,
+  LuHeartPulse,
+  LuTrophy,
+} from "react-icons/lu";
 import EditForm from "../EditForm/EditForm";
 import ThreeDotMenu from "../ThreeDotMenu/ThreeDotMenu";
 import { moods } from "../../moods";
 import { typeLabels } from "../../entryTypes";
 import type { EntryCardProps } from "../../types";
-
-const typeIcons = {
-  entry: LuFileText,
-  appointment: LuCalendar,
-  milestone: LuTrophy,
-  mood: LuCloudSun,
-};
 
 export default function EntryCard({
   entry,
@@ -23,76 +22,101 @@ export default function EntryCard({
   onCancelEdit,
 }: EntryCardProps) {
   const type = entry.type ?? "entry";
-  const Icon = typeIcons[type];
   const mood = moods.find((m) => m.key === entry.emotion);
-  const isMood = type === "mood";
-  const isMoodCard = isMood && !editing;
-  const isMilestoneCard = type === "milestone" && !editing;
 
-  const dot =
-    "relative ml-34 flex flex-col items-start gap-8 before:absolute before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:top-[22px] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted";
-  const card = "rounded-sm border border-border bg-surface";
-  const smallCard = "min-h-44 justify-center px-21 py-8";
-  const bigCard = "px-21 pt-13 pb-21";
-
-  let className = `${dot} ${card} ${bigCard}`;
-  if (isMilestoneCard) {
-    className = `${dot} ${card} ${smallCard}`;
-  }
-  if (isMoodCard) {
-    className = `${dot} rounded-sm border border-border text-bg ${smallCard}`;
-  }
-  if (isMood && editing) {
-    className = dot;
+  if (type === "mood" && editing) {
+    return (
+      <li
+        data-type={entry.type}
+        className="relative ml-34 flex flex-col items-start gap-8 before:absolute before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:top-[22px] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted"
+      >
+        <EditForm entry={entry} onSave={onSave} onCancel={onCancelEdit} />
+      </li>
+    );
   }
 
-  const label = (
-    <span
-      className={`flex items-center gap-8 text-xs ${isMoodCard ? "" : "text-text-subtle"}`}
-    >
-      <Icon aria-hidden="true" size={16} />
-      {typeLabels[type]}
-    </span>
-  );
-
-  return (
-    <li
-      data-type={entry.type}
-      data-compact={isMoodCard || isMilestoneCard ? "" : undefined}
-      style={{ backgroundColor: isMoodCard ? mood?.color : undefined }}
-      className={className}
-    >
-      {!(editing && isMood) && (
+  if (type === "mood") {
+    return (
+      <li
+        data-type={entry.type}
+        data-compact=""
+        style={{ backgroundColor: mood?.color }}
+        className="relative ml-34 flex min-h-44 flex-col items-start justify-center gap-8 rounded-sm border border-border px-21 py-8 text-bg before:absolute before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:top-[22px] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted"
+      >
         <ThreeDotMenu
           open={menuOpen}
           onToggle={onToggleMenu}
           onEdit={onEdit}
           onDelete={onDelete}
         />
-      )}
-      {editing ? (
-        <EditForm entry={entry} onSave={onSave} onCancel={onCancelEdit} />
-      ) : isMilestoneCard ? (
         <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center">
-          {label}
-          <h4 className="text-sm">{entry.title}</h4>
-        </div>
-      ) : isMoodCard ? (
-        <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center">
-          {label}
+          <span className="flex items-center gap-8 text-xs">
+            <LuCloudSun aria-hidden="true" size={16} />
+            {typeLabels.mood}
+          </span>
           <h4 className="text-sm">{mood?.label}</h4>
         </div>
-      ) : (
+      </li>
+    );
+  }
+
+  return (
+    <li
+      data-type={entry.type}
+      className="relative ml-34 flex min-h-44 flex-col items-start justify-center gap-8 rounded-sm border border-border bg-surface px-21 py-13 before:absolute before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:top-[22px] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted"
+    >
+      <ThreeDotMenu
+        open={menuOpen}
+        onToggle={onToggleMenu}
+        onEdit={onEdit}
+        onDelete={onDelete}
+      />
+      {editing && (
+        <EditForm entry={entry} onSave={onSave} onCancel={onCancelEdit} />
+      )}
+      {!editing && (
         <>
-          <div className="flex w-full items-center pr-55">
-            {label}
-            <span className="flex-1 text-center text-xs text-text-subtle">
-              {entry.time}
-              {entry.location && ` · ${entry.location}`}
+          <div className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-8">
+            <span className="flex items-center gap-8 text-xs text-text-subtle">
+              {type === "entry" && <LuFileText aria-hidden="true" size={16} />}
+              {type === "appointment" && (
+                <LuCalendar aria-hidden="true" size={16} />
+              )}
+              {type === "milestone" && <LuTrophy aria-hidden="true" size={16} />}
+              {type === "intake" && (
+                <LuHeartPulse aria-hidden="true" size={16} />
+              )}
+              {typeLabels[type]}
             </span>
+            <div className="flex min-w-0 flex-col items-center gap-5 text-center wrap-anywhere">
+              {(entry.time || entry.location) && (
+                <span className="text-xs text-text-subtle">
+                  {entry.time}
+                  {entry.location && ` · ${entry.location}`}
+                </span>
+              )}
+              {type !== "intake" && (
+                <h4 className="font-serif text-md italic">{entry.title}</h4>
+              )}
+              {type === "intake" && (
+                <h4 className="flex items-center justify-center gap-13">
+                  <span className="font-serif text-md italic">
+                    {entry.medication}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="h-13 w-px bg-border-strong"
+                  />
+                  <span className="text-xs text-text-muted">
+                    {entry.dose?.amount} {entry.dose?.unit}
+                  </span>
+                </h4>
+              )}
+              {entry.text && (
+                <p className="text-text-muted">{entry.text.slice(0, 100)}</p>
+              )}
+            </div>
           </div>
-          <h4 className="pr-55">{entry.title}</h4>
-          {entry.text && <p>{entry.text.slice(0, 100)}</p>}
         </>
       )}
     </li>

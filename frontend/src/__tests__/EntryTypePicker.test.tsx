@@ -68,3 +68,20 @@ test("the grid does not show the Lab Tests type whose ticket is not done yet", (
 
   expect(screen.queryByRole("button", { name: "Lab Tests" })).not.toBeInTheDocument();
 });
+
+test("the grid shows a button with icon and label for Einnahme", () => {
+  render(<EntryTypePicker onSelect={vi.fn()} onCancel={vi.fn()} />);
+
+  const intakeButton = screen.getByRole("button", { name: "Einnahme" });
+
+  expect(intakeButton.querySelector("svg")).toBeInTheDocument();
+});
+
+test("clicking Einnahme calls onSelect with intake", async () => {
+  const onSelect = vi.fn();
+  render(<EntryTypePicker onSelect={onSelect} onCancel={vi.fn()} />);
+
+  await userEvent.click(screen.getByRole("button", { name: "Einnahme" }));
+
+  expect(onSelect).toHaveBeenCalledWith("intake");
+});

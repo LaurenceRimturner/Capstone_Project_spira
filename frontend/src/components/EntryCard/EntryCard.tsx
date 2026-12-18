@@ -2,7 +2,7 @@ import {
   LuCalendar,
   LuCloudSun,
   LuFileText,
-  LuPill,
+  LuHeartPulse,
   LuTrophy,
 } from "react-icons/lu";
 import EditForm from "../EditForm/EditForm";
@@ -60,34 +60,10 @@ export default function EntryCard({
     );
   }
 
-  if (type === "milestone" && !editing) {
-    return (
-      <li
-        data-type={entry.type}
-        data-compact=""
-        className="relative ml-34 flex min-h-44 flex-col items-start justify-center gap-8 rounded-sm border border-border bg-surface px-21 py-8 before:absolute before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:top-[22px] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted"
-      >
-        <ThreeDotMenu
-          open={menuOpen}
-          onToggle={onToggleMenu}
-          onEdit={onEdit}
-          onDelete={onDelete}
-        />
-        <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center">
-          <span className="flex items-center gap-8 text-xs text-text-subtle">
-            <LuTrophy aria-hidden="true" size={16} />
-            {typeLabels.milestone}
-          </span>
-          <h4 className="text-sm">{entry.title}</h4>
-        </div>
-      </li>
-    );
-  }
-
   return (
     <li
       data-type={entry.type}
-      className="relative ml-34 flex flex-col items-start gap-8 rounded-sm border border-border bg-surface px-21 pt-13 pb-21 before:absolute before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:top-[22px] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted"
+      className="relative ml-34 flex min-h-44 flex-col items-start justify-center gap-8 rounded-sm border border-border bg-surface px-21 py-13 before:absolute before:left-[calc(var(--spacing-13)-var(--spacing-34)-0.5px)] before:top-[22px] before:h-8 before:w-8 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-text-muted"
     >
       <ThreeDotMenu
         open={menuOpen}
@@ -100,27 +76,47 @@ export default function EntryCard({
       )}
       {!editing && (
         <>
-          <div className="flex w-full items-center pr-55">
+          <div className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-8">
             <span className="flex items-center gap-8 text-xs text-text-subtle">
               {type === "entry" && <LuFileText aria-hidden="true" size={16} />}
               {type === "appointment" && (
                 <LuCalendar aria-hidden="true" size={16} />
               )}
-              {type === "intake" && <LuPill aria-hidden="true" size={16} />}
+              {type === "milestone" && <LuTrophy aria-hidden="true" size={16} />}
+              {type === "intake" && (
+                <LuHeartPulse aria-hidden="true" size={16} />
+              )}
               {typeLabels[type]}
             </span>
-            <span className="flex-1 text-center text-xs text-text-subtle">
-              {entry.time}
-              {entry.location && ` · ${entry.location}`}
-            </span>
+            <div className="flex min-w-0 flex-col items-center gap-5 text-center wrap-anywhere">
+              {(entry.time || entry.location) && (
+                <span className="text-xs text-text-subtle">
+                  {entry.time}
+                  {entry.location && ` · ${entry.location}`}
+                </span>
+              )}
+              {type !== "intake" && (
+                <h4 className="font-serif text-md italic">{entry.title}</h4>
+              )}
+              {type === "intake" && (
+                <h4 className="flex items-center justify-center gap-13">
+                  <span className="font-serif text-md italic">
+                    {entry.medication}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="h-13 w-px bg-border-strong"
+                  />
+                  <span className="text-xs text-text-muted">
+                    {entry.dose?.amount} {entry.dose?.unit}
+                  </span>
+                </h4>
+              )}
+              {entry.text && (
+                <p className="text-text-muted">{entry.text.slice(0, 100)}</p>
+              )}
+            </div>
           </div>
-          {type === "intake" && (
-            <h4 className="pr-55">
-              {entry.medication} {entry.dose?.amount} {entry.dose?.unit}
-            </h4>
-          )}
-          {type !== "intake" && <h4 className="pr-55">{entry.title}</h4>}
-          {entry.text && <p>{entry.text.slice(0, 100)}</p>}
         </>
       )}
     </li>

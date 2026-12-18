@@ -1,4 +1,4 @@
-import type { Entry, CreateEntryInput } from "./types";
+import type { Entry, CreateEntryInput, UpdateEntryInput } from "./types";
 
 export const getEntries = async (): Promise<Entry[]> => {
   const res = await fetch("/api/entries");
@@ -26,28 +26,12 @@ export const createEntry = async (input: CreateEntryInput): Promise<Entry> => {
 
 export const updateEntry = async (
   id: string,
-  title: string,
-  text: string,
-  date?: string,
-  time?: string,
-  location?: string,
-  emotion?: string,
-  medication?: string,
-  dose?: { amount: number; unit: string },
+  input: UpdateEntryInput,
 ): Promise<Entry> => {
   const res = await fetch(`/api/entries/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      title,
-      text,
-      date,
-      time,
-      location,
-      emotion,
-      medication,
-      dose,
-    }),
+    body: JSON.stringify(input),
   });
   if (!res.ok) {
     throw new Error("Entry could not be edited");

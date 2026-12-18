@@ -80,36 +80,28 @@ export default function Overview() {
 
     try {
       if (isAppointment) {
-        await updateEntry(
-          editingId,
+        await updateEntry(editingId, {
           title,
           text,
-          date || undefined,
+          date: date || undefined,
           time,
           location,
-        );
+        });
       } else if (isIntake) {
-        await updateEntry(
-          editingId,
-          "",
-          "",
-          date || undefined,
-          undefined,
-          undefined,
-          undefined,
+        await updateEntry(editingId, {
+          title: "",
+          text: "",
+          date: date || undefined,
           medication,
           dose,
-        );
+        });
       } else {
-        await updateEntry(
-          editingId,
+        await updateEntry(editingId, {
           title,
           text,
-          date || undefined,
-          undefined,
-          undefined,
+          date: date || undefined,
           emotion,
-        );
+        });
       }
       setEditingId(null);
       await mutate();

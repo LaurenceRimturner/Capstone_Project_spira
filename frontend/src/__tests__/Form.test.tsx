@@ -541,12 +541,19 @@ describe("intake", () => {
     expect(screen.getByLabelText("Zeit")).toHaveValue("");
   });
 
-  test("the unit offers mg, ml, Hub and Stück", () => {
+  test("the unit offers mg, µg, ml, Hub, Tablette(n) and Pflaster", () => {
     render(<Form type="intake" />);
 
     const options = within(screen.getByLabelText("Einheit")).getAllByRole("option");
 
-    expect(options.map((option) => option.textContent)).toEqual(["mg", "ml", "Hub", "Stück"]);
+    expect(options.map((option) => option.textContent)).toEqual([
+      "mg",
+      "µg",
+      "ml",
+      "Hub",
+      "Tablette(n)",
+      "Pflaster",
+    ]);
   });
 
   test("an intake shows neither title nor text", () => {

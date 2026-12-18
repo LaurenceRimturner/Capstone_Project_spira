@@ -37,7 +37,10 @@ export const entrySchema = new Schema<EntryDoc>(
     medication: { type: String, trim: true, maxlength: 100 },
     dose: {
       amount: { type: Number },
-      unit: { type: String, enum: ["mg", "ml", "Hub", "Stück"] },
+      unit: {
+        type: String,
+        enum: ["mg", "µg", "ml", "Hub", "Tablette(n)", "Pflaster"],
+      },
     },
   },
   { timestamps: true },

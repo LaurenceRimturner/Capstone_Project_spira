@@ -994,7 +994,7 @@ test.each([
   expect(await entryModel.countDocuments()).toBe(0);
 });
 
-test.each(["mg", "ml", "Hub", "Stück"])(
+test.each(["mg", "µg", "ml", "Hub", "Tablette(n)", "Pflaster"])(
   "POST stores an intake with the unit %s",
   async (unit) => {
     signInAs("user-a");

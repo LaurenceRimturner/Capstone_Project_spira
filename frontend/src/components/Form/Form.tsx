@@ -150,44 +150,52 @@ export default function Form({
         )}
         {type === "intake" && (
           <>
-            <div className="flex basis-full flex-col gap-5">
-              <label htmlFor="medication" className="text-xs text-text-muted">
-                Medikament
-              </label>
-              <input
-                id="medication"
-                type="text"
-                maxLength={100}
-                value={medication}
-                onChange={(e) => setMedication(e.target.value)}
-              />
-            </div>
-            <div className="flex min-w-34 flex-1 basis-120 flex-col gap-5">
-              <label htmlFor="amount" className="text-xs text-text-muted">
-                Dosis
-              </label>
-              <input
-                id="amount"
-                type="number"
-                step="any"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-              />
-            </div>
-            <div className="flex min-w-34 flex-1 basis-120 flex-col gap-5">
-              <label htmlFor="unit" className="text-xs text-text-muted">
-                Einheit
-              </label>
-              <select
-                id="unit"
-                value={unit}
-                onChange={(e) => setUnit(e.target.value)}
-              >
-                <option value="mg">mg</option>
-                <option value="ml">ml</option>
-                <option value="Hub">Hub</option>
-                <option value="Stück">Stück</option>
-              </select>
+            <div className="flex min-w-0 basis-full gap-8">
+              <div className="flex min-w-0 flex-3 flex-col gap-5">
+                <label htmlFor="medication" className="text-xs text-text-muted">
+                  Medikament
+                </label>
+                <input
+                  id="medication"
+                  className="w-full min-w-0"
+                  type="text"
+                  maxLength={100}
+                  value={medication}
+                  onChange={(e) => setMedication(e.target.value)}
+                />
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-5">
+                <label htmlFor="amount" className="text-xs text-text-muted">
+                  Dosis
+                </label>
+                <input
+                  id="amount"
+                  className="w-full min-w-0 px-8"
+                  type="number"
+                  step="any"
+                  min="0"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-5">
+                <label htmlFor="unit" className="text-xs text-text-muted">
+                  Einheit
+                </label>
+                <select
+                  id="unit"
+                  className="w-full min-w-0 px-8"
+                  value={unit}
+                  onChange={(e) => setUnit(e.target.value)}
+                >
+                  <option value="mg">mg</option>
+                  <option value="µg">µg</option>
+                  <option value="ml">ml</option>
+                  <option value="Hub">Hub</option>
+                  <option value="Tablette(n)">Tablette(n)</option>
+                  <option value="Pflaster">Pflaster</option>
+                </select>
+              </div>
             </div>
           </>
         )}

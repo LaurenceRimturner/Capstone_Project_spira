@@ -67,7 +67,7 @@ export function isValidEntry(
 
     if (typeof dose !== "object" || dose === null) return false;
     const { amount, unit } = dose as { amount?: unknown; unit?: unknown };
-    const units = ["mg", "ml", "Hub", "Stück"];
+    const units = ["mg", "µg", "ml", "Hub", "Tablette(n)", "Pflaster"];
     if (typeof amount !== "number") return false;
     if (amount <= 0) return false;
     if (typeof unit !== "string") return false;

@@ -930,3 +930,112 @@ test("POST on an entry that is not a mood does not store an emotion", async () =
   expect(response.status).toBe(201);
   expect(response.body.emotion).toBeUndefined();
 });
+
+const validIntake = {
+  type: "intake",
+  medication: "Invented medication",
+  dose: { amount: 2, unit: "mg" },
+  date: "2026-01-15",
+};
+
+test("POST stores an intake with medication and dose", async () => {
+  signInAs("user-a");
+
+  const response = await request(app).post("/api/entries").send(validIntake);
+
+  expect(response.status).toBe(201);
+  expect(response.body.type).toBe("intake");
+  expect(response.body.medication).toBe("Invented medication");
+  expect(response.body.dose).toEqual({ amount: 2, unit: "mg" });
+  expect(await entryModel.countDocuments({ owner: "user-a" })).toBe(1);
+});
+
+test("POST stores the time of an intake", async () => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ ...validIntake, time: "08:30" });
+
+  expect(response.status).toBe(201);
+  expect(response.body.time).toBe("08:30");
+});
+
+test("POST stores an intake without a time", async () => {
+  signInAs("user-a");
+
+  const response = await request(app).post("/api/entries").send(validIntake);
+
+  expect(response.status).toBe(201);
+  expect(response.body.time).toBeUndefined();
+});
+
+test.each([
+  ["missing medication", { medication: undefined }],
+  ["empty medication", { medication: "   " }],
+  ["medication that is not a text", { medication: 5 }],
+  ["medication longer than 100 characters", { medication: "a".repeat(101) }],
+  ["missing dose", { dose: undefined }],
+  ["dose that is not an object", { dose: "2 mg" }],
+  ["missing amount", { dose: { unit: "mg" } }],
+  ["amount of 0", { dose: { amount: 0, unit: "mg" } }],
+  ["negative amount", { dose: { amount: -1, unit: "mg" } }],
+  ["amount that is not a number", { dose: { amount: "2", unit: "mg" } }],
+  ["missing unit", { dose: { amount: 2 } }],
+  ["unknown unit", { dose: { amount: 2, unit: "invented" } }],
+])("POST returns 400 and stores nothing for an intake with %s", async (_name, change) => {
+  signInAs("user-a");
+
+  const response = await request(app)
+    .post("/api/entries")
+    .send({ ...validIntake, ...change });
+
+  expect(response.status).toBe(400);
+  expect(await entryModel.countDocuments()).toBe(0);
+});
+
+test.each(["mg", "ml", "Hub", "Stück"])(
+  "POST stores an intake with the unit %s",
+  async (unit) => {
+    signInAs("user-a");
+
+    const response = await request(app)
+      .post("/api/entries")
+      .send({ ...validIntake, dose: { amount: 1.5, unit } });
+
+    expect(response.status).toBe(201);
+    expect(response.body.dose).toEqual({ amount: 1.5, unit });
+  },
+);
+
+test("GET returns medication and dose of an intake", async () => {
+  const intake = await entryModel.create({
+    owner: "user-a",
+    type: "intake",
+    medication: "Invented medication",
+    dose: { amount: 3, unit: "Hub" },
+  });
+  signInAs("user-a");
+
+  const response = await request(app).get(`/api/entries/${intake.id}`);
+
+  expect(response.status).toBe(200);
+  expect(response.body.type).toBe("intake");
+  expect(response.body.medication).toBe("Invented medication");
+  expect(response.body.dose).toEqual({ amount: 3, unit: "Hub" });
+});
+
+test("POST on an entry that is not an intake does not store medication or dose", async () => {
+  signInAs("user-a");
+
+  const response = await request(app).post("/api/entries").send({
+    title: "Invented title",
+    text: "Invented text",
+    medication: "Invented medication",
+    dose: { amount: 2, unit: "mg" },
+  });
+
+  expect(response.status).toBe(201);
+  expect(response.body.medication).toBeUndefined();
+  expect(response.body.dose).toBeUndefined();
+});

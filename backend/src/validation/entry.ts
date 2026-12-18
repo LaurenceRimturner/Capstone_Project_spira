@@ -6,19 +6,22 @@ export function isValidEntry(
   time?: unknown,
   location?: unknown,
   emotion?: unknown,
+  medication?: unknown,
+  dose?: unknown,
 ) {
-  const types = ["entry", "appointment", "milestone", "mood"];
+  const types = ["entry", "appointment", "milestone", "mood", "intake"];
   if (type !== undefined && !types.includes(type as string)) {
     return false;
   }
 
-  if (type !== "mood") {
+  if (type !== "mood" && type !== "intake") {
     if (typeof title !== "string") return false;
     if (title.trim() === "") return false;
     if (title.trim().length > 100) return false;
   }
 
-  const textIsOptional = type === "milestone" || type === "mood";
+  const textIsOptional =
+    type === "milestone" || type === "mood" || type === "intake";
   if (text === undefined) {
     if (!textIsOptional) return false;
   } else {
@@ -55,6 +58,25 @@ export function isValidEntry(
     ];
     if (typeof emotion !== "string") return false;
     if (!emotions.includes(emotion)) return false;
+  }
+
+  if (type === "intake") {
+    if (typeof medication !== "string") return false;
+    if (medication.trim() === "") return false;
+    if (medication.trim().length > 100) return false;
+
+    if (typeof dose !== "object" || dose === null) return false;
+    const { amount, unit } = dose as { amount?: unknown; unit?: unknown };
+    const units = ["mg", "ml", "Hub", "Stück"];
+    if (typeof amount !== "number") return false;
+    if (amount <= 0) return false;
+    if (typeof unit !== "string") return false;
+    if (!units.includes(unit)) return false;
+
+    if (time !== undefined) {
+      if (typeof time !== "string") return false;
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return false;
+    }
   }
 
   return true;

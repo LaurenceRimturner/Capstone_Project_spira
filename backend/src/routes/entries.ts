@@ -40,16 +40,29 @@ entriesRouter.get("/:id", async (request, response) => {
 
 entriesRouter.post("/", async (request, response) => {
   const owner = response.locals.userId as string;
-  const { title, text, date, type, time, location, emotion } =
+  const { title, text, date, type, time, location, emotion, medication, dose } =
     request.body ?? {};
 
-  if (!isValidEntry(title, text, date, type, time, location, emotion)) {
+  if (
+    !isValidEntry(
+      title,
+      text,
+      date,
+      type,
+      time,
+      location,
+      emotion,
+      medication,
+      dose,
+    )
+  ) {
     response.status(400).json({ error: "Invalid entry" });
     return;
   }
 
   const appointmentFields = type === "appointment" ? { time, location } : {};
   const moodFields = type === "mood" ? { emotion } : {};
+  const intakeFields = type === "intake" ? { medication, dose, time } : {};
 
   const newEntry = await entryModel.create({
     title,
@@ -59,13 +72,15 @@ entriesRouter.post("/", async (request, response) => {
     type,
     ...appointmentFields,
     ...moodFields,
+    ...intakeFields,
   });
   response.status(201).json(toEntry(newEntry));
 });
 
 entriesRouter.put("/:id", async (request, response) => {
   const owner = response.locals.userId as string;
-  const { title, text, date, time, location, emotion } = request.body ?? {};
+  const { title, text, date, time, location, emotion, medication, dose } =
+    request.body ?? {};
 
   if (!isValidObjectId(request.params.id)) {
     response.status(404).json({ error: "Entry not found" });
@@ -83,7 +98,19 @@ entriesRouter.put("/:id", async (request, response) => {
     return;
   }
 
-  if (!isValidEntry(title, text, date, entry.type, time, location, emotion)) {
+  if (
+    !isValidEntry(
+      title,
+      text,
+      date,
+      entry.type,
+      time,
+      location,
+      emotion,
+      medication,
+      dose,
+    )
+  ) {
     response.status(400).json({ error: "Invalid entry" });
     return;
   }

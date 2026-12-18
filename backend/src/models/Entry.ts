@@ -23,7 +23,7 @@ export const entrySchema = new Schema<EntryDoc>(
         );
       },
       trim: true,
-      maxlength: 5000,
+      maxlength: 1000,
     },
     date: { type: Date, default: Date.now },
     type: {

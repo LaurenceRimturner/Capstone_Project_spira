@@ -144,12 +144,12 @@ test("POST returns 400 when the title is longer than 100 characters", async () =
   expect(await entryModel.countDocuments()).toBe(0);
 });
 
-test("POST returns 400 when the text is longer than 5000 characters", async () => {
+test("POST returns 400 when the text is longer than 1000 characters", async () => {
   signInAs("user-a");
 
   const response = await request(app)
     .post("/api/entries")
-    .send({ title: "T", text: "a".repeat(5001) });
+    .send({ title: "T", text: "a".repeat(1001) });
 
   expect(response.status).toBe(400);
   expect(await entryModel.countDocuments()).toBe(0);
@@ -313,7 +313,7 @@ test.each([
   ["whitespace text", { title: "T", text: "   " }],
   ["missing text", { title: "T" }],
   ["title longer than 100 characters", { title: "a".repeat(101), text: "X" }],
-  ["text longer than 5000 characters", { title: "T", text: "a".repeat(5001) }],
+  ["text longer than 1000 characters", { title: "T", text: "a".repeat(1001) }],
   ["invalid date", { title: "T", text: "X", date: "not-a-date" }],
 ])("PUT returns 400 and keeps the entry unchanged for %s", async (_name, body) => {
   const entryOfA = await entryModel.create({
@@ -751,13 +751,13 @@ test.each([
   expect(await entryModel.countDocuments()).toBe(1);
 });
 
-test("POST returns 400 for a milestone with a text longer than 5000 characters", async () => {
+test("POST returns 400 for a milestone with a text longer than 1000 characters", async () => {
   signInAs("user-a");
 
   const response = await request(app).post("/api/entries").send({
     type: "milestone",
     title: "Invented milestone",
-    text: "a".repeat(5001),
+    text: "a".repeat(1001),
   });
 
   expect(response.status).toBe(400);

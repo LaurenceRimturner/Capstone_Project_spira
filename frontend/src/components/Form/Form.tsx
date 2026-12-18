@@ -236,7 +236,7 @@ export default function Form({
           </label>
           <textarea
             id="text"
-            maxLength={5000}
+            maxLength={1000}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />

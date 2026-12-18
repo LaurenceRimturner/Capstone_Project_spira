@@ -26,7 +26,7 @@ export function isValidEntry(
     if (!textIsOptional) return false;
   } else {
     if (typeof text !== "string") return false;
-    if (text.trim().length > 5000) return false;
+    if (text.trim().length > 1000) return false;
     if (text.trim() === "" && !textIsOptional) return false;
   }
 

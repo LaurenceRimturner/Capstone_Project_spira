@@ -157,7 +157,7 @@ export default function EditForm({ entry, onSave, onCancel }: EditFormProps) {
           </label>
           <textarea
             id="edit-text"
-            maxLength={5000}
+            maxLength={1000}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />

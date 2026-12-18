@@ -39,6 +39,8 @@ export default function Overview() {
     time: string,
     location: string,
     emotion?: string,
+    medication?: string,
+    dose?: { amount: number; unit: string },
   ) {
     if (editingId === null) {
       return;
@@ -47,6 +49,7 @@ export default function Overview() {
     const isAppointment = entry?.type === "appointment";
     const isMilestone = entry?.type === "milestone";
     const isMood = entry?.type === "mood";
+    const isIntake = entry?.type === "intake";
     setAlert(null);
 
     if (isMilestone && title.trim() === "") {
@@ -56,6 +59,7 @@ export default function Overview() {
     if (
       !isMilestone &&
       !isMood &&
+      !isIntake &&
       (title.trim() === "" || text.trim() === "")
     ) {
       setAlert({ message: "Bitte Titel und Text eintragen.", type: "error" });
@@ -64,6 +68,13 @@ export default function Overview() {
 
     if (isAppointment && time.trim() === "") {
       setAlert({ message: "Bitte Zeit eintragen.", type: "error" });
+      return;
+    }
+    if (isIntake && (medication?.trim() === "" || !(dose && dose.amount > 0))) {
+      setAlert({
+        message: "Bitte Medikament und Dosis eintragen.",
+        type: "error",
+      });
       return;
     }
 
@@ -76,6 +87,18 @@ export default function Overview() {
           date || undefined,
           time,
           location,
+        );
+      } else if (isIntake) {
+        await updateEntry(
+          editingId,
+          "",
+          "",
+          date || undefined,
+          undefined,
+          undefined,
+          undefined,
+          medication,
+          dose,
         );
       } else {
         await updateEntry(

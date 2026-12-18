@@ -57,6 +57,8 @@ export type EditFormProps = {
     time: string,
     location: string,
     emotion?: string,
+    medication?: string,
+    dose?: { amount: number; unit: string },
   ) => void;
   onCancel: () => void;
 };

@@ -13,7 +13,7 @@ So that I keep a reliable record of everything that matters on my journey
 - Form "New entry" with the fields:
   - Date (required, default: today)
   - Title (required, max. 100 characters)
-  - Text (required, max. 5000 characters)
+  - Text (required, max. 1000 characters)
 - "Save" stores the entry; "Cancel" discards it.
 - No fields for legal name, pronouns or gender are required anywhere.
 

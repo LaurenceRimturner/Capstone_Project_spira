@@ -114,7 +114,12 @@ export default function EntryCard({
               {entry.location && ` · ${entry.location}`}
             </span>
           </div>
-          <h4 className="pr-55">{entry.title}</h4>
+          {type === "intake" && (
+            <h4 className="pr-55">
+              {entry.medication} {entry.dose?.amount} {entry.dose?.unit}
+            </h4>
+          )}
+          {type !== "intake" && <h4 className="pr-55">{entry.title}</h4>}
           {entry.text && <p>{entry.text.slice(0, 100)}</p>}
         </>
       )}

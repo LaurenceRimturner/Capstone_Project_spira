@@ -1041,3 +1041,92 @@ test("while a mood is edited its menu is hidden, Abbrechen shows the card again"
   expect(screen.getByRole("button", { name: "⋯" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Traurig" })).not.toBeInTheDocument();
 });
+
+const inventedIntake = {
+  id: "1",
+  type: "intake" as const,
+  title: "",
+  text: "",
+  date: "2026-03-01",
+  medication: "Invented medication",
+  dose: { amount: 2, unit: "mg" },
+};
+
+async function openIntakeForm() {
+  vi.mocked(getEntries).mockResolvedValue([]);
+  renderOverview();
+  await screen.findByText("Noch keine Einträge. Schreibe deinen ersten.");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Eintrag hinzufügen" }),
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Einnahme" }));
+}
+
+test("+ and Einnahme open the form with medication and dose", async () => {
+  await openIntakeForm();
+
+  expect(screen.getByLabelText("Medikament")).toBeInTheDocument();
+  expect(screen.getByLabelText("Dosis")).toBeInTheDocument();
+});
+
+test("saving an intake closes the form, shows the alert and the intake with medication and dose", async () => {
+  await openIntakeForm();
+  vi.mocked(createEntry).mockResolvedValue(inventedIntake);
+  vi.mocked(getEntries).mockResolvedValue([inventedIntake]);
+
+  await userEvent.type(screen.getByLabelText("Medikament"), "Invented medication");
+  await userEvent.type(screen.getByLabelText("Dosis"), "2");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag gespeichert.");
+  expect(screen.queryByLabelText("Medikament")).not.toBeInTheDocument();
+  const [row] = await screen.findAllByRole("listitem");
+  expect(row).toHaveTextContent("Invented medication");
+  expect(row).toHaveTextContent("2 mg");
+});
+
+test("saving an intake without medication stores nothing and keeps the form", async () => {
+  await openIntakeForm();
+
+  await userEvent.type(screen.getByLabelText("Dosis"), "2");
+  await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+  expect(createEntry).not.toHaveBeenCalled();
+  expect(screen.getByText("Bitte Medikament eintragen.")).toBeInTheDocument();
+  expect(screen.getByLabelText("Medikament")).toBeInTheDocument();
+});
+
+test("a row of an intake shows its type as text, medication and dose", async () => {
+  vi.mocked(getEntries).mockResolvedValue([
+    inventedIntake,
+    { ...inventedEntry, id: "2" },
+  ]);
+  renderOverview();
+
+  const rows = await screen.findAllByRole("listitem");
+
+  expect(within(rows[0]).getByText("Einnahme")).toBeInTheDocument();
+  expect(rows[0]).toHaveTextContent("Invented medication");
+  expect(rows[0]).toHaveTextContent("2 mg");
+  expect(rows[1]).not.toHaveTextContent("Invented medication");
+});
+
+test("a row of an intake shows the dose with its unit", async () => {
+  vi.mocked(getEntries).mockResolvedValue([
+    { ...inventedIntake, dose: { amount: 3, unit: "Hub" } },
+  ]);
+  renderOverview();
+
+  const [row] = await screen.findAllByRole("listitem");
+
+  expect(row).toHaveTextContent("3 Hub");
+});
+
+test("a row of an intake shows its time when it has one", async () => {
+  vi.mocked(getEntries).mockResolvedValue([{ ...inventedIntake, time: "08:30" }]);
+  renderOverview();
+
+  const [row] = await screen.findAllByRole("listitem");
+
+  expect(row).toHaveTextContent("08:30");
+});

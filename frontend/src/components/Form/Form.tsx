@@ -17,8 +17,12 @@ export default function Form({
   const [date, setDate] = useState(defaultDate ?? today());
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
-  const [time, setTime] = useState(now());
+  const startTime = () => (type === "intake" ? "" : now());
+  const [time, setTime] = useState(startTime());
   const [location, setLocation] = useState("");
+  const [medication, setMedication] = useState("");
+  const [amount, setAmount] = useState("");
+  const [unit, setUnit] = useState("mg");
   const [file, setFile] = useState<File | null>(null);
   const [alert, setAlert] = useState<AlertMessage | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -33,8 +37,11 @@ export default function Form({
     setDate(defaultDate ?? today());
     setTitle("");
     setText("");
-    setTime(now());
+    setTime(startTime());
     setLocation("");
+    setMedication("");
+    setAmount("");
+    setUnit("mg");
     setFile(null);
   }
 
@@ -106,57 +113,111 @@ export default function Form({
             onChange={(e) => setDate(e.target.value)}
           />
         </div>
+        {(type === "appointment" || type === "intake") && (
+          <div className="flex min-w-34 flex-1 basis-120 flex-col gap-5">
+            <label
+              htmlFor="time"
+              data-optional={type === "intake" ? "" : undefined}
+              className="text-xs text-text-muted"
+            >
+              Zeit
+            </label>
+            <input
+              id="time"
+              type="time"
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+            />
+          </div>
+        )}
         {type === "appointment" && (
+          <div className="flex basis-full flex-col gap-5">
+            <label
+              htmlFor="location"
+              data-optional
+              className="text-xs text-text-muted"
+            >
+              Ort
+            </label>
+            <input
+              id="location"
+              type="text"
+              maxLength={100}
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+            />
+          </div>
+        )}
+        {type === "intake" && (
           <>
-            <div className="flex min-w-34 flex-1 basis-120 flex-col gap-5">
-              <label htmlFor="time" className="text-xs text-text-muted">
-                Zeit
-              </label>
-              <input
-                id="time"
-                type="time"
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-              />
-            </div>
             <div className="flex basis-full flex-col gap-5">
-              <label
-                htmlFor="location"
-                data-optional
-                className="text-xs text-text-muted"
-              >
-                Ort
+              <label htmlFor="medication" className="text-xs text-text-muted">
+                Medikament
               </label>
               <input
-                id="location"
+                id="medication"
                 type="text"
                 maxLength={100}
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
+                value={medication}
+                onChange={(e) => setMedication(e.target.value)}
               />
+            </div>
+            <div className="flex min-w-34 flex-1 basis-120 flex-col gap-5">
+              <label htmlFor="amount" className="text-xs text-text-muted">
+                Dosis
+              </label>
+              <input
+                id="amount"
+                type="number"
+                step="any"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+              />
+            </div>
+            <div className="flex min-w-34 flex-1 basis-120 flex-col gap-5">
+              <label htmlFor="unit" className="text-xs text-text-muted">
+                Einheit
+              </label>
+              <select
+                id="unit"
+                value={unit}
+                onChange={(e) => setUnit(e.target.value)}
+              >
+                <option value="mg">mg</option>
+                <option value="ml">ml</option>
+                <option value="Hub">Hub</option>
+                <option value="Stück">Stück</option>
+              </select>
             </div>
           </>
         )}
       </div>
 
-      <label htmlFor="title">Titel</label>
-      <input
-        id="title"
-        type="text"
-        maxLength={100}
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
+      {type !== "intake" && (
+        <>
+          <label htmlFor="title">Titel</label>
+          <input
+            id="title"
+            type="text"
+            maxLength={100}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
 
-      <label htmlFor="text" data-optional={type === "milestone" ? "" : undefined}>
-        Text
-      </label>
-      <textarea
-        id="text"
-        maxLength={5000}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-      />
+          <label
+            htmlFor="text"
+            data-optional={type === "milestone" ? "" : undefined}
+          >
+            Text
+          </label>
+          <textarea
+            id="text"
+            maxLength={5000}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+        </>
+      )}
       {type === "milestone" && (
         <FilePicker
           file={file}

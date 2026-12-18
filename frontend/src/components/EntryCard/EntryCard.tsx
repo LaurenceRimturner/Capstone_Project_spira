@@ -1,4 +1,10 @@
-import { LuCalendar, LuCloudSun, LuFileText, LuTrophy } from "react-icons/lu";
+import {
+  LuCalendar,
+  LuCloudSun,
+  LuFileText,
+  LuPill,
+  LuTrophy,
+} from "react-icons/lu";
 import EditForm from "../EditForm/EditForm";
 import ThreeDotMenu from "../ThreeDotMenu/ThreeDotMenu";
 import { moods } from "../../moods";
@@ -10,6 +16,7 @@ const typeIcons = {
   appointment: LuCalendar,
   milestone: LuTrophy,
   mood: LuCloudSun,
+  intake: LuPill,
 };
 
 export default function EntryCard({

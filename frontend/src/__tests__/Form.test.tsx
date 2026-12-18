@@ -532,13 +532,13 @@ describe("intake", () => {
     }
   }
 
-  test("shows medication, dose, unit and an optional time", () => {
+  test("shows medication, dose and unit but no time", () => {
     render(<Form type="intake" />);
 
     expect(screen.getByLabelText("Medikament")).toHaveValue("");
     expect(screen.getByLabelText("Dosis")).toHaveAttribute("type", "number");
     expect(screen.getByLabelText("Einheit")).toBeInTheDocument();
-    expect(screen.getByLabelText("Zeit")).toHaveValue("");
+    expect(screen.queryByLabelText("Zeit")).not.toBeInTheDocument();
   });
 
   test("the unit offers mg, µg, ml, Hub, Tablette(n) and Pflaster", () => {
@@ -600,36 +600,14 @@ describe("intake", () => {
     );
   });
 
-  test("saving with a time stores the time", async () => {
-    vi.mocked(createEntry).mockResolvedValue(saved);
-    render(<Form type="intake" />);
-
-    await fillInIntake("Invented medication", "2");
-    fireEvent.change(screen.getByLabelText("Zeit"), { target: { value: "08:30" } });
-    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
-
-    expect(createEntry).toHaveBeenCalledWith(expect.objectContaining({ time: "08:30" }));
-  });
-
-  test("saving without a time works and sends no time", async () => {
-    vi.mocked(createEntry).mockResolvedValue(saved);
-    render(<Form type="intake" />);
-
-    await fillInIntake("Invented medication", "2");
-    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
-
-    expect(createEntry).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(createEntry).mock.calls[0][0]).not.toHaveProperty("time");
-  });
-
-  test("an empty medication stores nothing and shows a message under the field", async () => {
+  test("an empty medication stores nothing and shows the notification", async () => {
     render(<Form type="intake" />);
 
     await fillInIntake("", "2");
     await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
     expect(createEntry).not.toHaveBeenCalled();
-    expect(screen.getByText("Bitte Medikament eintragen.")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
   });
 
   test("a medication with only spaces stores nothing", async () => {
@@ -639,17 +617,17 @@ describe("intake", () => {
     await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
     expect(createEntry).not.toHaveBeenCalled();
-    expect(screen.getByText("Bitte Medikament eintragen.")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
   });
 
-  test("an empty dose stores nothing and shows a message under the field", async () => {
+  test("an empty dose stores nothing and shows the notification", async () => {
     render(<Form type="intake" />);
 
     await fillInIntake("Invented medication", "");
     await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
     expect(createEntry).not.toHaveBeenCalled();
-    expect(screen.getByText("Bitte Dosis eintragen.")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
   });
 
   test("a dose of 0 stores nothing and shows the message", async () => {
@@ -659,17 +637,17 @@ describe("intake", () => {
     await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
     expect(createEntry).not.toHaveBeenCalled();
-    expect(screen.getByText("Bitte Dosis eintragen.")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
   });
 
-  test("with both fields empty both messages are shown", async () => {
+  test("with both fields empty one notification is shown", async () => {
     render(<Form type="intake" />);
 
     await fillInIntake("", "");
     await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
-    expect(screen.getByText("Bitte Medikament eintragen.")).toBeInTheDocument();
-    expect(screen.getByText("Bitte Dosis eintragen.")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
   });
 
   test("when the server is unreachable medication and dose are kept", async () => {

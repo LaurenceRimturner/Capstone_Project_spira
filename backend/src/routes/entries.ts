@@ -62,7 +62,7 @@ entriesRouter.post("/", async (request, response) => {
 
   const appointmentFields = type === "appointment" ? { time, location } : {};
   const moodFields = type === "mood" ? { emotion } : {};
-  const intakeFields = type === "intake" ? { medication, dose, time } : {};
+  const intakeFields = type === "intake" ? { medication, dose } : {};
 
   const newEntry = await entryModel.create({
     title,

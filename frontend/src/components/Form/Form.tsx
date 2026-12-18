@@ -17,8 +17,7 @@ export default function Form({
   const [date, setDate] = useState(defaultDate ?? today());
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
-  const startTime = () => (type === "intake" ? "" : now());
-  const [time, setTime] = useState(startTime());
+  const [time, setTime] = useState(now());
   const [location, setLocation] = useState("");
   const [medication, setMedication] = useState("");
   const [amount, setAmount] = useState("");
@@ -37,7 +36,7 @@ export default function Form({
     setDate(defaultDate ?? today());
     setTitle("");
     setText("");
-    setTime(startTime());
+    setTime(now());
     setLocation("");
     setMedication("");
     setAmount("");
@@ -49,12 +48,26 @@ export default function Form({
     e.preventDefault();
     setAlert(null);
 
+    if (type === "intake") {
+      if (medication.trim() === "" || !(Number(amount) > 0)) {
+        setAlert({
+          message: "Bitte Medikament und Dosis eintragen.",
+          type: "error",
+        });
+        return;
+      }
+    }
+
     const isMilestone = type === "milestone";
     if (isMilestone && title.trim() === "") {
       setAlert({ message: "Bitte Titel eintragen.", type: "error" });
       return;
     }
-    if (!isMilestone && (title.trim() === "" || text.trim() === "")) {
+    if (
+      !isMilestone &&
+      type !== "intake" &&
+      (title.trim() === "" || text.trim() === "")
+    ) {
       setAlert({ message: "Bitte Titel und Text eintragen.", type: "error" });
       return;
     }
@@ -69,6 +82,13 @@ export default function Form({
         await createEntry({ date, title, text, type, time, location });
       } else if (type === "milestone") {
         await createEntry({ date, title, text, type });
+      } else if (type === "intake") {
+        await createEntry({
+          date,
+          type,
+          medication,
+          dose: { amount: Number(amount), unit },
+        });
       } else {
         await createEntry({ date, title, text });
       }
@@ -113,13 +133,9 @@ export default function Form({
             onChange={(e) => setDate(e.target.value)}
           />
         </div>
-        {(type === "appointment" || type === "intake") && (
+        {type === "appointment" && (
           <div className="flex min-w-34 flex-1 basis-120 flex-col gap-5">
-            <label
-              htmlFor="time"
-              data-optional={type === "intake" ? "" : undefined}
-              className="text-xs text-text-muted"
-            >
+            <label htmlFor="time" className="text-xs text-text-muted">
               Zeit
             </label>
             <input

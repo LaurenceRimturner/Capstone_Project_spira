@@ -950,21 +950,12 @@ test("POST stores an intake with medication and dose", async () => {
   expect(await entryModel.countDocuments({ owner: "user-a" })).toBe(1);
 });
 
-test("POST stores the time of an intake", async () => {
+test("POST does not store a time for an intake", async () => {
   signInAs("user-a");
 
   const response = await request(app)
     .post("/api/entries")
     .send({ ...validIntake, time: "08:30" });
-
-  expect(response.status).toBe(201);
-  expect(response.body.time).toBe("08:30");
-});
-
-test("POST stores an intake without a time", async () => {
-  signInAs("user-a");
-
-  const response = await request(app).post("/api/entries").send(validIntake);
 
   expect(response.status).toBe(201);
   expect(response.body.time).toBeUndefined();

@@ -1092,7 +1092,7 @@ test("saving an intake without medication stores nothing and keeps the form", as
   await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
   expect(createEntry).not.toHaveBeenCalled();
-  expect(screen.getByText("Bitte Medikament eintragen.")).toBeInTheDocument();
+  expect(screen.getByRole("alert")).toHaveTextContent("Bitte Medikament und Dosis eintragen.");
   expect(screen.getByLabelText("Medikament")).toBeInTheDocument();
 });
 
@@ -1120,13 +1120,4 @@ test("a row of an intake shows the dose with its unit", async () => {
   const [row] = await screen.findAllByRole("listitem");
 
   expect(row).toHaveTextContent("3 Hub");
-});
-
-test("a row of an intake shows its time when it has one", async () => {
-  vi.mocked(getEntries).mockResolvedValue([{ ...inventedIntake, time: "08:30" }]);
-  renderOverview();
-
-  const [row] = await screen.findAllByRole("listitem");
-
-  expect(row).toHaveTextContent("08:30");
 });

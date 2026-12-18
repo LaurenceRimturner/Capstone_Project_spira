@@ -72,11 +72,6 @@ export function isValidEntry(
     if (amount <= 0) return false;
     if (typeof unit !== "string") return false;
     if (!units.includes(unit)) return false;
-
-    if (time !== undefined) {
-      if (typeof time !== "string") return false;
-      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return false;
-    }
   }
 
   return true;

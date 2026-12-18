@@ -124,6 +124,10 @@ entriesRouter.put("/:id", async (request, response) => {
   if (entry.type === "mood") {
     entry.emotion = emotion;
   }
+  if (entry.type === "intake") {
+    entry.medication = medication;
+    entry.dose = dose;
+  }
   if (date !== undefined) {
     entry.date = date;
   }

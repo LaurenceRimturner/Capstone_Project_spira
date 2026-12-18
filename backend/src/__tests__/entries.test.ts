@@ -1030,3 +1030,55 @@ test("POST on an entry that is not an intake does not store medication or dose",
   expect(response.body.medication).toBeUndefined();
   expect(response.body.dose).toBeUndefined();
 });
+
+test("PUT updates medication, dose and date of an intake", async () => {
+  const intake = await entryModel.create({
+    owner: "user-a",
+    type: "intake",
+    medication: "Invented medication",
+    dose: { amount: 2, unit: "mg" },
+    date: new Date("2026-01-15"),
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${intake.id}`)
+    .send({
+      medication: "Another invented medication",
+      dose: { amount: 1.5, unit: "ml" },
+      date: "2026-02-01",
+    });
+
+  expect(response.status).toBe(200);
+  expect(response.body.type).toBe("intake");
+  expect(response.body.medication).toBe("Another invented medication");
+  expect(response.body.dose).toEqual({ amount: 1.5, unit: "ml" });
+  expect(response.body.date.slice(0, 10)).toBe("2026-02-01");
+});
+
+test.each([
+  ["empty medication", { medication: "   " }],
+  ["amount of 0", { dose: { amount: 0, unit: "mg" } }],
+  ["unknown unit", { dose: { amount: 2, unit: "invented" } }],
+])("PUT returns 400 and keeps the intake unchanged for %s", async (_name, change) => {
+  const intake = await entryModel.create({
+    owner: "user-a",
+    type: "intake",
+    medication: "Invented medication",
+    dose: { amount: 2, unit: "mg" },
+  });
+  signInAs("user-a");
+
+  const response = await request(app)
+    .put(`/api/entries/${intake.id}`)
+    .send({
+      medication: "Invented medication",
+      dose: { amount: 2, unit: "mg" },
+      ...change,
+    });
+
+  const stored = await entryModel.findById(intake.id);
+  expect(response.status).toBe(400);
+  expect(stored?.medication).toBe("Invented medication");
+  expect(stored?.dose?.amount).toBe(2);
+});

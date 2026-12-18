@@ -27,6 +27,7 @@ spira ist ein Lern- und Abschlussprojekt und kein zertifiziertes Produkt.
 - Die App speichert auch Gesundheitsdaten (z. B. Einnahmen und Laborwerte), erfüllt dafür aber keinen Datensicherheitsstandard.
 - Eine richtige Sicherung solcher Daten unterliegt strengen Regeln (rechtlich und technisch). Das übersteigt den Rahmen dieses Projekts.
 - Im Formular für Laborwerte weist ein Infokasten die Nutzenden darauf hin und erinnert sie daran, wichtige Befunde zusätzlich sicher aufzubewahren.
+- Die App gibt keine Medikamentenempfehlungen. Eingetragene Werte dienen nur dem Vergleich und dem Darstellen eines Trends.
 - Bewusst umgesetzt wurde, was im Rahmen des Projekts möglich war: Datensparsamkeit, nur eigene Einträge sichtbar, keine Drittanbieter und keine sensiblen Daten in Logs (siehe Datenschutz).
 - Für einen echten Einsatz wären unter anderem nötig: Sicherheitsprüfung, Verschlüsselung und ein belastbares Backup-Konzept.
 

@@ -131,15 +131,11 @@ test("saving a changed value shows the new value and the alert", async () => {
   await userEvent.type(screen.getByLabelText("Titel"), "Invented new title");
   await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
-  expect(updateEntry).toHaveBeenCalledWith(
-    "1",
-    "Invented new title",
-    "Invented text",
-    "2026-03-01",
-    undefined,
-    undefined,
-    undefined,
-  );
+  expect(updateEntry).toHaveBeenCalledWith("1", {
+    title: "Invented new title",
+    text: "Invented text",
+    date: "2026-03-01",
+  });
   expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag aktualisiert.");
   expect(await screen.findByText("Invented new title")).toBeInTheDocument();
   expect(screen.queryByLabelText("Titel")).not.toBeInTheDocument();
@@ -193,15 +189,10 @@ test("saving with an empty date does not send a date", async () => {
   await userEvent.clear(screen.getByLabelText("Datum"));
   await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
-  expect(updateEntry).toHaveBeenCalledWith(
-    "1",
-    "Invented title",
-    "Invented text",
-    undefined,
-    undefined,
-    undefined,
-    undefined,
-  );
+  expect(updateEntry).toHaveBeenCalledWith("1", {
+    title: "Invented title",
+    text: "Invented text",
+  });
 });
 
 async function openDeleteQuestion() {
@@ -761,14 +752,13 @@ test("saving a changed time and location of an appointment stores both", async (
   await userEvent.type(screen.getByLabelText("Ort"), "Invented new place");
   await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
-  expect(updateEntry).toHaveBeenCalledWith(
-    "1",
-    "Invented appointment",
-    "Invented text",
-    "2026-03-01",
-    "09:15",
-    "Invented new place",
-  );
+  expect(updateEntry).toHaveBeenCalledWith("1", {
+    title: "Invented appointment",
+    text: "Invented text",
+    date: "2026-03-01",
+    time: "09:15",
+    location: "Invented new place",
+  });
   expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag aktualisiert.");
   const row = (await screen.findByText("Invented appointment")).closest("li")!;
   expect(row).toHaveTextContent("09:15");
@@ -925,15 +915,11 @@ test("saving a milestone with an empty text works", async () => {
   await userEvent.clear(screen.getByLabelText("Text"));
   await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
-  expect(updateEntry).toHaveBeenCalledWith(
-    "1",
-    "Invented milestone",
-    "",
-    "2026-03-01",
-    undefined,
-    undefined,
-    undefined,
-  );
+  expect(updateEntry).toHaveBeenCalledWith("1", {
+    title: "Invented milestone",
+    text: "",
+    date: "2026-03-01",
+  });
   expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag aktualisiert.");
 });
 
@@ -1012,15 +998,12 @@ test("choosing another emotion saves it and shows it in its color", async () => 
 
   await userEvent.click(screen.getByRole("button", { name: "Traurig" }));
 
-  expect(updateEntry).toHaveBeenCalledWith(
-    "1",
-    "",
-    "",
-    "2026-03-01",
-    undefined,
-    undefined,
-    "sad",
-  );
+  expect(updateEntry).toHaveBeenCalledWith("1", {
+    title: "",
+    text: "",
+    date: "2026-03-01",
+    emotion: "sad",
+  });
   expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag aktualisiert.");
   const row = (await screen.findAllByRole("listitem"))[0];
   expect(within(row).getByText("Traurig")).toBeInTheDocument();
@@ -1157,17 +1140,13 @@ test("saving an edited intake updates medication, dose and unit", async () => {
   await userEvent.selectOptions(screen.getByLabelText("Einheit"), "ml");
   await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
 
-  expect(updateEntry).toHaveBeenCalledWith(
-    "1",
-    "",
-    "",
-    "2026-03-01",
-    undefined,
-    undefined,
-    undefined,
-    "Another invented medication",
-    { amount: 1.5, unit: "ml" },
-  );
+  expect(updateEntry).toHaveBeenCalledWith("1", {
+    title: "",
+    text: "",
+    date: "2026-03-01",
+    medication: "Another invented medication",
+    dose: { amount: 1.5, unit: "ml" },
+  });
   expect(await screen.findByRole("alert")).toHaveTextContent("Eintrag aktualisiert.");
   const [row] = await screen.findAllByRole("listitem");
   expect(row).toHaveTextContent("Another invented medication");

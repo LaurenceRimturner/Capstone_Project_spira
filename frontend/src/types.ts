@@ -9,6 +9,16 @@ export type CreateEntryInput = {
   medication?: string;
   dose?: { amount: number; unit: string };
 };
+export type UpdateEntryInput = {
+  title: string;
+  text: string;
+  date?: string;
+  time?: string;
+  location?: string;
+  emotion?: string;
+  medication?: string;
+  dose?: { amount: number; unit: string };
+};
 export type EntryType =
   | "entry"
   | "appointment"

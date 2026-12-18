@@ -15,13 +15,6 @@ export const entrySchema = new Schema<EntryDoc>(
     },
     text: {
       type: String,
-      required: function (this: EntryDoc) {
-        return (
-          this.type !== "milestone" &&
-          this.type !== "mood" &&
-          this.type !== "intake"
-        );
-      },
       trim: true,
       maxlength: 1000,
     },
